@@ -1,5 +1,4 @@
-{- HLINT ignore "Use newtype instead of data" -}
-module Config (configFile, defConfPath) where
+module Config (Config (..), configFile, defConfPath) where
 
 import Control.Exception (tryJust)
 import Control.Monad (guard)
@@ -13,13 +12,15 @@ import System.IO.Error (isDoesNotExistError)
 import Text.Printf (printf)
 
 data Config = Cfg
-  { _cfgSession :: Maybe String
+  { _cfgSession :: Maybe String,
+    _cfgRepo :: Maybe String,
+    _cfgEmail :: Maybe String
   }
   deriving (Generic)
 
 instance Default Config where
   def :: Config
-  def = Cfg {_cfgSession = Nothing}
+  def = Cfg {_cfgSession = Nothing, _cfgEmail = Nothing, _cfgRepo = Nothing}
 
 -- Transform _cfgSessionKey to session-key
 configJSON :: A.Options

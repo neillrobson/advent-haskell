@@ -30,6 +30,7 @@ executable advent-haskell
       AOC2015.Day02
       Config
       Core
+      Load
       Sandbox.Eval
       Sandbox.Lock
       Sandbox.State
