@@ -31,6 +31,7 @@ executable advent-haskell
       Config
       Core
       Load
+      Sandbox.AltSum
       Sandbox.Eval
       Sandbox.Lock
       Sandbox.State
