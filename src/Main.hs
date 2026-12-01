@@ -1,20 +1,19 @@
-module Main (inputPath, main) where
+module Main (main) where
 
 import AOC2015.Day01 (day01a, day01b)
 import AOC2015.Day02 (day02a, day02b)
-import Advent (Day, Part (..), dayInt, mkDay, mkDay_)
-import Core (SomeSolution (MkSomeSol), runSome)
+import Advent (Day, Part (..), mkDay, mkDay_)
+import Control.Monad.IO.Class (MonadIO (liftIO))
+import Control.Monad.Trans.Except (ExceptT (ExceptT))
+import Core (SomeSolution (MkSomeSol), run)
 import Data.Map (Map)
 import qualified Data.Map as M
+import Load (challengeData)
 import System.Environment (getArgs)
-import System.FilePath ((<.>))
-import Text.Printf (printf)
 import Text.Read (readMaybe)
+import Util (eitherIO)
 
 type ChallengeMap = Map Day (Map Part SomeSolution)
-
-inputPath :: Integer -> Day -> FilePath
-inputPath year (dayInt -> d) = printf "data/%04d/%02d" year d <.> ".txt"
 
 challenges :: ChallengeMap
 challenges =
@@ -55,9 +54,15 @@ parse (d : p : _) = do
     _ -> Left $ "invalid part: " ++ p
   return (day, part)
 
+loadInput :: Integer -> Day -> IO String
+loadInput yr day = eitherIO $ do
+  cd <- liftIO $ challengeData yr day
+  ExceptT $ pure cd
+
 runChallenge :: ChallengeMap -> Day -> Part -> IO ()
 runChallenge cm day part = do
   someSol <- case M.lookup day cm >>= M.lookup part of
     Just ss -> pure ss
     Nothing -> fail "not yet implemented"
-  runSome (inputPath 2015 day) someSol
+  inp <- loadInput 2015 day
+  run inp someSol

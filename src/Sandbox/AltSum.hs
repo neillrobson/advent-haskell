@@ -1,4 +1,4 @@
-module Sandbox.AltSum () where
+module Sandbox.AltSum (allGood, allBad, firstBad, secondBad) where
 
 import Control.Applicative (asum)
 import Control.Monad.Trans.Except (ExceptT (ExceptT))

@@ -1,16 +1,20 @@
 module Load (challengeData) where
 
-import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), Day, defaultAoCOpts, runAoC)
+import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), Day, dayInt, defaultAoCOpts, runAoC)
 import Config (Config (Cfg, _cfgEmail, _cfgRepo, _cfgSession), configFile, defConfPath)
+import Control.Applicative (asum)
 import Control.Monad.IO.Class (MonadIO (liftIO))
-import Control.Monad.Trans.Except (ExceptT (ExceptT))
+import Control.Monad.Trans.Except (ExceptT (ExceptT), runExceptT)
 import Data.Bifunctor (Bifunctor (bimap))
 import Data.Text (pack, unpack)
-import Main (inputPath)
+import System.FilePath ((<.>))
 import Text.Printf (printf)
 import Util (maybeToEither, readFileMaybe)
 
 type Input = Either [String] String
+
+inputPath :: Integer -> Day -> FilePath
+inputPath year (dayInt -> d) = printf "data/%04d/%02d" year d <.> ".txt"
 
 getOpts :: ExceptT [String] IO AoCOpts
 getOpts = do
@@ -23,7 +27,7 @@ getOpts = do
 
 challengeData :: Integer -> Day -> IO Input
 challengeData yr day = do
-  maybeToEither [printf "file not found at %s" path] <$> readFileMaybe path
+  runExceptT $ asum [ExceptT $ maybeToEither [printf "file not found at %s" path] <$> readFileMaybe path, fetchInput]
   where
     path = inputPath yr day
     fetchInput :: ExceptT [String] IO String
