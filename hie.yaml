@@ -1,2 +1,8 @@
 cradle:
   stack:
+    - path: ./src
+      component: advent-haskell:lib
+    - path: ./2015
+      component: advent-haskell:exe:aoc2015
+    - path: ./2026
+      component: advent-haskell:exe:aoc2026

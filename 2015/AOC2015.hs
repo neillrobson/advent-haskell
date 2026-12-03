@@ -1,4 +1,4 @@
-module Main (main) where
+module AOC2015 (main) where
 
 import AOC2015.Day01
 import AOC2015.Day02

@@ -70,7 +70,7 @@ library
   default-language: Haskell2010
 
 executable aoc2015
-  main-is: Main.hs
+  main-is: AOC2015.hs
   other-modules:
       AOC2015.Day01
       AOC2015.Day02
@@ -90,7 +90,45 @@ executable aoc2015
       TypeApplications
       TypeOperators
       ViewPatterns
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -main-is AOC2015
+  build-depends:
+      advent-haskell
+    , advent-of-code-api
+    , aeson
+    , base >=4.7 && <5
+    , bytestring
+    , containers
+    , data-default
+    , deepseq
+    , directory
+    , filepath
+    , finite-typelits
+    , mtl
+    , template-haskell
+    , text
+    , transformers
+    , yaml
+  default-language: Haskell2010
+
+executable aoc2026
+  main-is: AOC2026.hs
+  hs-source-dirs:
+      2026
+  default-extensions:
+      DataKinds
+      DeriveGeneric
+      GADTs
+      InstanceSigs
+      LambdaCase
+      OverloadedStrings
+      PatternSynonyms
+      RecordWildCards
+      TemplateHaskell
+      TupleSections
+      TypeApplications
+      TypeOperators
+      ViewPatterns
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -main-is AOC2026
   build-depends:
       advent-haskell
     , advent-of-code-api

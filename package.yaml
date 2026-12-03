@@ -64,4 +64,8 @@ executables:
   aoc2015:
     dependencies: advent-haskell
     source-dirs: "2015"
-    main: Main.hs
+    main: AOC2015
+  aoc2026:
+    dependencies: advent-haskell
+    source-dirs: "2026"
+    main: AOC2026
