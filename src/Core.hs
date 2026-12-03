@@ -1,4 +1,4 @@
-module Core ((:~>) (..), run, SomeSolution (..)) where
+module Core ((:~>) (..), run, runSol, SomeSolution (..)) where
 
 import Control.Monad ((<=<))
 

@@ -6,22 +6,21 @@
 
 To build the project: `stack build`
 
-To run `Main.hs`: `stack exec advent-haskell`
+To run a given solution for a year/day/part:
 
-To interactively run a specific day:
+```shell
+stack exec aoc2015 1 a
+```
+
+To interactively mess around with utilities inside a specific day:
 
 ```ghci
 -- Open a shell with `stack ghci`
 :l AOC2015.Day01
-run
+Core.runSol "((()(())" day01a
 ```
 
 ### Advent of Code API
-
-> [!CAUTION]
->
-> Right now, the AoC API has been removed from the codebase so that Neill can start with a simple
-> baseline and learn incrementally. As such, this documentation section is out of date.
 
 For the Advent of Code API to work, a session key needs to be stored in `/aoc-conf.yaml`.
 
@@ -29,6 +28,8 @@ Use the following format for the file:
 
 ```yaml
 session: YOUR_KEY_HERE
+email: name@example.com
+repo: github.com/name/advent-of-code
 ```
 
 ## Inspiration
