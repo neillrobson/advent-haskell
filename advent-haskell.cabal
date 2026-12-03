@@ -112,6 +112,8 @@ executable aoc2015
 
 executable aoc2026
   main-is: AOC2026.hs
+  other-modules:
+      AOC2026.Day01
   hs-source-dirs:
       2026
   default-extensions:
