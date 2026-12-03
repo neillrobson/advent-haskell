@@ -3,7 +3,6 @@ module Main (main) where
 import AOC2015.Day01 (day01a, day01b)
 import AOC2015.Day02 (day02a, day02b)
 import Advent (Day, Part (..), mkDay, mkDay_)
-import Control.Monad.IO.Class (MonadIO (liftIO))
 import Control.Monad.Trans.Except (ExceptT (ExceptT))
 import Core (SomeSolution (MkSomeSol), run)
 import Data.Map (Map)
@@ -66,9 +65,7 @@ parse (d : p : _) = do
   return (day, part)
 
 loadInput :: Integer -> Day -> IO String
-loadInput yr day = eitherIO $ do
-  cd <- liftIO $ challengeData yr day
-  ExceptT $ pure cd
+loadInput yr day = eitherIO $ ExceptT $ challengeData yr day
 
 runChallenge :: Integer -> ChallengeMap -> Day -> Part -> IO ()
 runChallenge yr cm day part = do
