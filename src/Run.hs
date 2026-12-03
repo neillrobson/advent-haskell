@@ -1,10 +1,8 @@
-module Main (main) where
+module Run (ChallengeBundle (CB), ChallengeMap, mainFor) where
 
-import AOC2015.Day01 (day01a, day01b)
-import AOC2015.Day02 (day02a, day02b)
-import Advent (Day, Part (..), mkDay, mkDay_)
+import Advent (Day, Part (..), mkDay)
 import Control.Monad.Trans.Except (ExceptT (ExceptT))
-import Core (SomeSolution (MkSomeSol), run)
+import Core (SomeSolution, run)
 import Data.Map (Map)
 import qualified Data.Map as M
 import Load (challengeData)
@@ -19,30 +17,7 @@ data ChallengeBundle = CB
 
 type ChallengeMap = Map Day (Map Part SomeSolution)
 
-challenges :: ChallengeMap
-challenges =
-  M.fromList
-    [ ( mkDay_ 1,
-        M.fromList
-          [ (Part1, MkSomeSol day01a),
-            (Part2, MkSomeSol day01b)
-          ]
-      ),
-      ( mkDay_ 2,
-        M.fromList
-          [ (Part1, MkSomeSol day02a),
-            (Part2, MkSomeSol day02b)
-          ]
-      )
-    ]
-
-cb2015 :: ChallengeBundle
-cb2015 = CB 2015 challenges
-
 --------------------------------------------------------------------------------
-
-main :: IO ()
-main = mainFor cb2015
 
 mainFor :: ChallengeBundle -> IO ()
 mainFor CB {..} = do

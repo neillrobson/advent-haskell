@@ -57,7 +57,11 @@ default-extensions:
   - TypeOperators
   - ViewPatterns
 
+library:
+  source-dirs: src
+
 executables:
-  advent-haskell:
-    source-dirs: src
+  aoc2015:
+    dependencies: advent-haskell
+    source-dirs: "2015"
     main: Main.hs

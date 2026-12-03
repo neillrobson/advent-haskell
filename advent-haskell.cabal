@@ -23,14 +23,12 @@ source-repository head
   type: git
   location: https://github.com/neillrobson/advent-haskell
 
-executable advent-haskell
-  main-is: Main.hs
-  other-modules:
-      AOC2015.Day01
-      AOC2015.Day02
+library
+  exposed-modules:
       Config
       Core
       Load
+      Run
       Sandbox.AltSum
       Sandbox.Eval
       Sandbox.Lock
@@ -55,6 +53,47 @@ executable advent-haskell
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
       advent-of-code-api
+    , aeson
+    , base >=4.7 && <5
+    , bytestring
+    , containers
+    , data-default
+    , deepseq
+    , directory
+    , filepath
+    , finite-typelits
+    , mtl
+    , template-haskell
+    , text
+    , transformers
+    , yaml
+  default-language: Haskell2010
+
+executable aoc2015
+  main-is: Main.hs
+  other-modules:
+      AOC2015.Day01
+      AOC2015.Day02
+  hs-source-dirs:
+      2015
+  default-extensions:
+      DataKinds
+      DeriveGeneric
+      GADTs
+      InstanceSigs
+      LambdaCase
+      OverloadedStrings
+      PatternSynonyms
+      RecordWildCards
+      TemplateHaskell
+      TupleSections
+      TypeApplications
+      TypeOperators
+      ViewPatterns
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+  build-depends:
+      advent-haskell
+    , advent-of-code-api
     , aeson
     , base >=4.7 && <5
     , bytestring
