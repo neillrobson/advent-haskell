@@ -1,23 +1,24 @@
-module Util (readFileMaybe, stripNewline, maybeToEither, eitherIO) where
+module Util (readFileMaybe, stripNewline, maybeToError, eitherIO) where
 
 import Control.Applicative (Alternative (empty))
 import Control.DeepSeq (force)
 import Control.Exception (evaluate, tryJust)
 import Control.Monad (guard, (<=<))
+import Control.Monad.Error.Class (MonadError (throwError))
 import Control.Monad.Trans.Except (ExceptT, runExceptT)
 import System.IO.Error (isDoesNotExistError)
 
 stripNewline :: String -> String
 stripNewline = reverse . dropWhile (== '\n') . reverse
 
-eitherToMaybe :: (Alternative m) => Either e a -> m a
-eitherToMaybe = either (const empty) pure
+eitherToAlternative :: (Alternative m) => Either e a -> m a
+eitherToAlternative = either (const empty) pure
 
-maybeToEither :: e -> Maybe a -> Either e a
-maybeToEither e = maybe (Left e) Right
+maybeToError :: (MonadError e m) => e -> Maybe a -> m a
+maybeToError e = maybe (throwError e) pure
 
 readFileMaybe :: FilePath -> IO (Maybe String)
-readFileMaybe = (traverse (evaluate . force) . eitherToMaybe) <=< tryJust (guard . isDoesNotExistError) . readFile
+readFileMaybe = (traverse (evaluate . force) . eitherToAlternative) <=< tryJust (guard . isDoesNotExistError) . readFile
 
 eitherIO :: ExceptT [String] IO a -> IO a
 eitherIO e =

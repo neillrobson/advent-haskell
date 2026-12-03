@@ -64,6 +64,7 @@ executable advent-haskell
     , directory
     , filepath
     , finite-typelits
+    , mtl
     , template-haskell
     , text
     , transformers

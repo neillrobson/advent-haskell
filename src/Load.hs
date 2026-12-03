@@ -9,7 +9,7 @@ import Data.Bifunctor (Bifunctor (bimap))
 import Data.Text (pack, unpack)
 import System.FilePath ((<.>))
 import Text.Printf (printf)
-import Util (maybeToEither, readFileMaybe)
+import Util (maybeToError, readFileMaybe)
 
 type Input = Either [String] String
 
@@ -19,15 +19,15 @@ inputPath year (dayInt -> d) = printf "data/%04d/%02d" year d <.> ".txt"
 getOpts :: ExceptT [String] IO AoCOpts
 getOpts = do
   Cfg {..} <- liftIO $ configFile defConfPath
-  email <- ExceptT $ pure $ maybeToEither ["email required"] _cfgEmail
-  repo <- ExceptT $ pure $ maybeToEither ["repo required"] _cfgRepo
-  key <- ExceptT $ pure $ maybeToEither ["session key required"] _cfgSession
+  email <- maybeToError ["email required"] _cfgEmail
+  repo <- maybeToError ["repo required"] _cfgRepo
+  key <- maybeToError ["session key required"] _cfgSession
   let agent = AoCUserAgent (pack repo) (pack email)
   return $ defaultAoCOpts agent 2015 key
 
 challengeData :: Integer -> Day -> IO Input
 challengeData yr day = do
-  runExceptT $ asum [ExceptT $ maybeToEither [printf "file not found at %s" path] <$> readFileMaybe path, fetchInput]
+  runExceptT $ asum [maybeToError [printf "file not found at %s" path] =<< liftIO (readFileMaybe path), fetchInput]
   where
     path = inputPath yr day
     fetchInput :: ExceptT [String] IO String
