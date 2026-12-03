@@ -16,14 +16,14 @@ type Input = Either [String] String
 inputPath :: Integer -> Day -> FilePath
 inputPath year (dayInt -> d) = printf "data/%04d/%02d" year d <.> ".txt"
 
-getOpts :: ExceptT [String] IO AoCOpts
-getOpts = do
+getOpts :: Integer -> ExceptT [String] IO AoCOpts
+getOpts yr = do
   Cfg {..} <- liftIO $ configFile defConfPath
   email <- maybeToError ["email required"] _cfgEmail
   repo <- maybeToError ["repo required"] _cfgRepo
   key <- maybeToError ["session key required"] _cfgSession
   let agent = AoCUserAgent (pack repo) (pack email)
-  return $ defaultAoCOpts agent 2015 key
+  return $ defaultAoCOpts agent yr key
 
 challengeData :: Integer -> Day -> IO Input
 challengeData yr day = do
@@ -32,7 +32,7 @@ challengeData yr day = do
     path = inputPath yr day
     fetchInput :: ExceptT [String] IO String
     fetchInput = do
-      opts <- getOpts
+      opts <- getOpts yr
       inp <- ExceptT $ bimap showAoCError unpack <$> runAoC opts (AoCInput day)
       liftIO $ writeFile path inp
       return inp

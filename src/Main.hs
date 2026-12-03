@@ -13,6 +13,11 @@ import System.Environment (getArgs)
 import Text.Read (readMaybe)
 import Util (eitherIO)
 
+data ChallengeBundle = CB
+  { _cbYear :: Integer,
+    _cbMap :: ChallengeMap
+  }
+
 type ChallengeMap = Map Day (Map Part SomeSolution)
 
 challenges :: ChallengeMap
@@ -32,15 +37,21 @@ challenges =
       )
     ]
 
+cb2015 :: ChallengeBundle
+cb2015 = CB 2015 challenges
+
 --------------------------------------------------------------------------------
 
 main :: IO ()
-main = do
+main = mainFor cb2015
+
+mainFor :: ChallengeBundle -> IO ()
+mainFor CB {..} = do
   args <- getArgs
   (day, part) <- case parse args of
     Left err -> fail err
     Right dp -> return dp
-  runChallenge challenges day part
+  runChallenge _cbYear _cbMap day part
 
 parse :: [String] -> Either String (Day, Part)
 parse [] = Left "no arguments given"
@@ -59,10 +70,10 @@ loadInput yr day = eitherIO $ do
   cd <- liftIO $ challengeData yr day
   ExceptT $ pure cd
 
-runChallenge :: ChallengeMap -> Day -> Part -> IO ()
-runChallenge cm day part = do
+runChallenge :: Integer -> ChallengeMap -> Day -> Part -> IO ()
+runChallenge yr cm day part = do
   someSol <- case M.lookup day cm >>= M.lookup part of
     Just ss -> pure ss
     Nothing -> fail "not yet implemented"
-  inp <- loadInput 2015 day
+  inp <- loadInput yr day
   run inp someSol
