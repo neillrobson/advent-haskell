@@ -7,7 +7,8 @@ import Control.Monad.IO.Class (MonadIO (liftIO))
 import Control.Monad.Trans.Except (ExceptT (ExceptT), runExceptT)
 import Data.Bifunctor (Bifunctor (bimap))
 import Data.Text (pack, unpack)
-import System.FilePath ((<.>))
+import System.Directory (createDirectoryIfMissing)
+import System.FilePath (takeDirectory, (<.>))
 import Text.Printf (printf)
 import Util (maybeToError, readFileMaybe)
 
@@ -25,8 +26,12 @@ getOpts yr = do
   let agent = AoCUserAgent (pack repo) (pack email)
   return $ defaultAoCOpts agent yr key
 
+ensureDirectories :: FilePath -> IO ()
+ensureDirectories = createDirectoryIfMissing True . takeDirectory
+
 challengeData :: Integer -> Day -> IO Input
 challengeData yr day = do
+  ensureDirectories path
   runExceptT $ asum [maybeToError [printf "file not found at %s" path] =<< liftIO (readFileMaybe path), fetchInput]
   where
     path = inputPath yr day
