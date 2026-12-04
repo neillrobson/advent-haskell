@@ -33,6 +33,8 @@ library
       Sandbox.Eval
       Sandbox.Lock
       Sandbox.State
+      Sandbox.Template
+      Sandbox.UseTemplate
       Util
   hs-source-dirs:
       src
