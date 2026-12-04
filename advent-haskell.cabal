@@ -27,6 +27,7 @@ library
   exposed-modules:
       Config
       Core
+      Discover
       Load
       Run
       Sandbox.AltSum
