@@ -25,14 +25,14 @@ import AOC2015.Day02 (day02a, day02b)
 etc...
 
 challenges :: ChallengeMap
-challenges = mkChallengeMap $$solutionList
+challenges = mkChallengeMap $solutionList
 -}
 
 mkChallengeMap :: [(Day, (Part, SomeSolution))] -> ChallengeMap
 mkChallengeMap = M.unionsWith M.union . map (uncurry M.singleton . second (uncurry M.singleton))
 
-solutionList :: TH.CodeQ [(Day, (Part, SomeSolution))]
-solutionList = TH.unsafeCodeCoerce $ (TH.listE . map TH.unTypeCode . catMaybes) =<< traverse specExp challengeSpecUniverse
+solutionList :: TH.ExpQ
+solutionList = (TH.listE . map TH.unTypeCode . catMaybes) =<< traverse specExp challengeSpecUniverse
 
 --------------------------------------------------------------------------------
 

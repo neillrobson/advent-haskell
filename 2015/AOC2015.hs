@@ -6,7 +6,7 @@ import Discover (mkChallengeMap, solutionList)
 import Run (ChallengeBundle (CB), ChallengeMap, mainFor)
 
 challenges :: ChallengeMap
-challenges = mkChallengeMap $$solutionList
+challenges = mkChallengeMap $solutionList
 
 cb2015 :: ChallengeBundle
 cb2015 = CB 2015 challenges
