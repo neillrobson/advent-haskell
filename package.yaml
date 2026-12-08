@@ -51,6 +51,7 @@ default-extensions:
   - OverloadedStrings
   - PatternSynonyms
   - RecordWildCards
+  - StandaloneDeriving
   - TemplateHaskell
   - TupleSections
   - TypeApplications

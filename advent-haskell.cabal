@@ -48,6 +48,7 @@ library
       OverloadedStrings
       PatternSynonyms
       RecordWildCards
+      StandaloneDeriving
       TemplateHaskell
       TupleSections
       TypeApplications
@@ -88,6 +89,7 @@ executable aoc2015
       OverloadedStrings
       PatternSynonyms
       RecordWildCards
+      StandaloneDeriving
       TemplateHaskell
       TupleSections
       TypeApplications
@@ -128,6 +130,7 @@ executable aoc2026
       OverloadedStrings
       PatternSynonyms
       RecordWildCards
+      StandaloneDeriving
       TemplateHaskell
       TupleSections
       TypeApplications
