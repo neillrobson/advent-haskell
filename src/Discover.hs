@@ -39,25 +39,23 @@ solutionList = (TH.listE . catMaybes) =<< traverse specExp challengeSpecUniverse
 challengeSpecUniverse :: [ChallengeSpec]
 challengeSpecUniverse = CS <$> [minBound .. maxBound] <*> [minBound .. maxBound]
 
-liftDay :: Day -> TH.CodeQ Day
-liftDay (dayInt -> i) = [||mkDay_ i||]
+liftDay :: Day -> TH.ExpQ
+liftDay (dayInt -> i) = [|mkDay_ i|]
 
-liftPart :: Part -> TH.CodeQ Part
+liftPart :: Part -> TH.ExpQ
 liftPart = \case
-  Part1 -> [||Part1||]
-  Part2 -> [||Part2||]
+  Part1 -> [|Part1|]
+  Part2 -> [|Part2|]
 
 specName :: ChallengeSpec -> String
 specName CS {..} = printf "day%02d%c" (dayInt _csDay) (partChar _csPart)
 
--- | Contains an unsafe coercion. Even with reification, there's no way to tell
--- CodeQ about any type information derived from the investigation.
-someSolByName :: TH.Name -> TH.CodeQ SomeSolution
-someSolByName n = TH.unsafeCodeCoerce [|MkSomeSol $(TH.varE n)|]
+someSolByName :: TH.Name -> TH.ExpQ
+someSolByName n = [|MkSomeSol $(TH.varE n)|]
 
 --------------------------------------------------------------------------------
 
 specExp :: ChallengeSpec -> TH.Q (Maybe TH.ExpQ)
 specExp cs@CS {..} = do
   mn <- TH.lookupValueName $ specName cs
-  for mn $ \n -> pure $ TH.unTypeCode [||($$(liftDay _csDay), ($$(liftPart _csPart), $$(someSolByName n)))||]
+  for mn $ \n -> pure [|($(liftDay _csDay), ($(liftPart _csPart), $(someSolByName n)))|]
