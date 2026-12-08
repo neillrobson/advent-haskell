@@ -32,7 +32,7 @@ mkChallengeMap :: [(Day, (Part, SomeSolution))] -> ChallengeMap
 mkChallengeMap = M.unionsWith M.union . map (uncurry M.singleton . second (uncurry M.singleton))
 
 solutionList :: TH.ExpQ
-solutionList = (TH.listE . map TH.unTypeCode . catMaybes) =<< traverse specExp challengeSpecUniverse
+solutionList = (TH.listE . catMaybes) =<< traverse specExp challengeSpecUniverse
 
 --------------------------------------------------------------------------------
 
@@ -57,7 +57,7 @@ someSolByName n = TH.unsafeCodeCoerce [|MkSomeSol $(TH.varE n)|]
 
 --------------------------------------------------------------------------------
 
-specExp :: ChallengeSpec -> TH.Q (Maybe (TH.CodeQ (Day, (Part, SomeSolution))))
+specExp :: ChallengeSpec -> TH.Q (Maybe TH.ExpQ)
 specExp cs@CS {..} = do
   mn <- TH.lookupValueName $ specName cs
-  for mn $ \n -> pure [||($$(liftDay _csDay), ($$(liftPart _csPart), $$(someSolByName n)))||]
+  for mn $ \n -> pure $ TH.unTypeCode [||($$(liftDay _csDay), ($$(liftPart _csPart), $$(someSolByName n)))||]
