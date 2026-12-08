@@ -17,6 +17,17 @@ data ChallengeSpec = CS
 
 --------------------------------------------------------------------------------
 
+{-
+Usage:
+
+import AOC2015.Day01 (day01a, day01b)
+import AOC2015.Day02 (day02a, day02b)
+etc...
+
+challenges :: ChallengeMap
+challenges = mkChallengeMap $$solutionList
+-}
+
 mkChallengeMap :: [(Day, (Part, SomeSolution))] -> ChallengeMap
 mkChallengeMap = M.unionsWith M.union . map (uncurry M.singleton . second (uncurry M.singleton))
 
