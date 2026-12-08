@@ -50,12 +50,9 @@ liftPart = \case
 specName :: ChallengeSpec -> String
 specName CS {..} = printf "day%02d%c" (dayInt _csDay) (partChar _csPart)
 
-someSolByName :: TH.Name -> TH.ExpQ
-someSolByName n = [|MkSomeSol $(TH.varE n)|]
-
 --------------------------------------------------------------------------------
 
 specExp :: ChallengeSpec -> TH.Q (Maybe TH.ExpQ)
 specExp cs@CS {..} = do
   mn <- TH.lookupValueName $ specName cs
-  for mn $ \n -> pure [|($(liftDay _csDay), ($(liftPart _csPart), $(someSolByName n)))|]
+  for mn $ \n -> pure [|($(liftDay _csDay), ($(liftPart _csPart), MkSomeSol $(TH.varE n)))|]
