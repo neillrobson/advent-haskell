@@ -1,5 +1,6 @@
-module AOC2026.Day03 () where
+module AOC2026.Day03 (day03a) where
 
+import Core ((:~>) (MkSol))
 import Data.Maybe (catMaybes)
 import Data.Set (Set)
 import qualified Data.Set as S
@@ -11,10 +12,19 @@ data MapState = MS
   }
   deriving (Show)
 
-parse :: String -> Maybe (Set (Int, Int))
+day03a :: MapState :~> Int
+day03a = MkSol parse (Just . solveA) show
+
+parse :: String -> Maybe MapState
 parse s = do
-  sets <- for (zip [0 ..] $ lines s) $ uncurry parseLine
-  return $ S.unions sets
+  let lns = lines s
+  let h = length lns
+  w <- case lns of
+    [] -> Nothing
+    (l : _) -> Just $ length l
+  sets <- for (zip [0 ..] lns) $ uncurry parseLine
+  let grid = S.unions sets
+  return $ MS (w, h) grid
 
 parseLine :: Int -> String -> Maybe (Set (Int, Int))
 parseLine y s = do
@@ -32,3 +42,6 @@ squareCount (MS (w, h) grid) (xa, ya) = check (xa + 1) (ya + 1)
       | otherwise = (if currentSquare then 1 else 0) + check (xb + 1) (yb + 1)
       where
         currentSquare = all (`S.member` grid) [(xa, yb), (xb, ya), (xb, yb)]
+
+solveA :: MapState -> Int
+solveA ms@MS {..} = S.foldl' (\i coord -> i + squareCount ms coord) 0 _msGrid
