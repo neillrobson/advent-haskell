@@ -15,6 +15,8 @@ data MapState = MS
 day03a :: MapState :~> Int
 day03a = MkSol parse (Just . solveA) show
 
+--------------------------------------------------------------------------------
+
 parse :: String -> Maybe MapState
 parse s = do
   let lns = lines s
@@ -45,3 +47,13 @@ squareCount (MS (w, h) grid) (xa, ya) = check (xa + 1) (ya + 1)
 
 solveA :: MapState -> Int
 solveA ms@MS {..} = S.foldl' (\i coord -> i + squareCount ms coord) 0 _msGrid
+
+--------------------------------------------------------------------------------
+
+coordsForUV :: (Int, Int) -> (Int, Int) -> Maybe [(Int, Int)]
+coordsForUV (xa, ya) (xb, yb) =
+  let u = xb - xa
+      v = yb - ya
+      (dx, r) = (u + v) `divMod` 2
+      dy = (v - u) `div` 2
+   in if r == 0 then Just [(xa + dx, ya + dy), (xb, yb), (xa - dy, ya + dx)] else Nothing
