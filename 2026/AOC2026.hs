@@ -2,6 +2,7 @@ module AOC2026 (main) where
 
 import AOC2026.Day01
 import AOC2026.Day02
+import AOC2026.Day03
 import Discover (mkChallengeMap, solutionList)
 import Run (ChallengeBundle (CB), ChallengeMap, mainFor)
 

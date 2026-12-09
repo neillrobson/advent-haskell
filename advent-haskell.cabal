@@ -120,6 +120,7 @@ executable aoc2026
   other-modules:
       AOC2026.Day01
       AOC2026.Day02
+      AOC2026.Day03
   hs-source-dirs:
       2026
   default-extensions:
