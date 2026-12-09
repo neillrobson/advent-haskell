@@ -1,7 +1,7 @@
-module AOC2026.Day03 (day03a) where
+module AOC2026.Day03 (day03a, day03b) where
 
 import Core ((:~>) (MkSol))
-import Data.Maybe (catMaybes)
+import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as S
 import Data.Traversable (for)
@@ -14,6 +14,9 @@ data MapState = MS
 
 day03a :: MapState :~> Int
 day03a = MkSol parse (Just . solveA) show
+
+day03b :: MapState :~> Int
+day03b = MkSol parse (Just . solveB) show
 
 --------------------------------------------------------------------------------
 
@@ -60,3 +63,15 @@ coordsForDiag (xa, ya) (xb, yb) =
 
 diagsToCheck :: (Int, Int) -> (Int, Int) -> [(Int, Int)]
 diagsToCheck (x, y) (w, h) = (,) <$> [x .. w - 1] <*> [y + 1 .. h - 1]
+
+squareCount' :: MapState -> (Int, Int) -> Int
+squareCount' (MS bounds grid) point =
+  let diags = diagsToCheck point bounds
+      squares = mapMaybe (fmap checkCoords . coordsForDiag point) diags
+   in length $ filter id squares
+  where
+    checkCoords :: [(Int, Int)] -> Bool
+    checkCoords = all (`S.member` grid)
+
+solveB :: MapState -> Int
+solveB ms@MS {..} = S.foldl' (\i coord -> i + squareCount' ms coord) 0 _msGrid
