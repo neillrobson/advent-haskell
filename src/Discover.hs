@@ -1,9 +1,10 @@
 {-# LANGUAGE DeriveLift #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
-module Discover (ChallengeSpec (..), ChallengeMap, mkChallengeMap, solutionList) where
+module Discover (ChallengeSpec (..), ChallengeMap, lookupSolution, mkChallengeMap, solutionList) where
 
 import Advent (Day, Part (..), dayInt, mkDay_, partChar)
+import Control.Monad ((>=>))
 import Core (SomeSolution (MkSomeSol))
 import Data.Bifunctor (Bifunctor (second))
 import Data.Map (Map)
@@ -20,6 +21,9 @@ data ChallengeSpec = CS
   }
 
 type ChallengeMap = Map Day (Map Part SomeSolution)
+
+lookupSolution :: ChallengeSpec -> ChallengeMap -> Maybe SomeSolution
+lookupSolution CS {..} = M.lookup _csDay >=> M.lookup _csPart
 
 --------------------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 module Load (challengeData) where
 
-import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), Day, Part (Part1), dayInt, defaultAoCOpts, partChar, runAoC)
+import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), dayInt, defaultAoCOpts, partChar, runAoC)
 import Config (Config (Cfg, _cfgEmail, _cfgRepo, _cfgSession), configFile, defConfPath)
 import Control.Applicative (asum)
 import Control.Monad.IO.Class (MonadIO (liftIO))
@@ -42,16 +42,16 @@ getOpts yr = do
 ensureDirectories :: FilePath -> IO ()
 ensureDirectories = createDirectoryIfMissing True . takeDirectory
 
-challengeData :: Integer -> Day -> IO Input
-challengeData yr day = do
+challengeData :: Integer -> ChallengeSpec -> IO Input
+challengeData yr cs@CS {..} = do
   ensureDirectories _cpInput
   runExceptT $ asum [maybeToError [printf "file not found at %s" _cpInput] =<< liftIO (readFileMaybe _cpInput), fetchInput]
   where
-    CP {..} = challengePaths yr (CS day Part1)
+    CP {..} = challengePaths yr cs
     fetchInput :: ExceptT [String] IO String
     fetchInput = do
       opts <- getOpts yr
-      inp <- ExceptT $ bimap showAoCError unpack <$> runAoC opts (AoCInput day)
+      inp <- ExceptT $ bimap showAoCError unpack <$> runAoC opts (AoCInput _csDay)
       liftIO $ writeFile _cpInput inp
       return inp
 
