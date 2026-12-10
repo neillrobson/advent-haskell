@@ -25,3 +25,4 @@ cabal.project.local~
 
 /aoc-conf.yaml
 /data
+/test-data

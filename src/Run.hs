@@ -4,7 +4,7 @@ import Advent (Part (..), mkDay)
 import Control.Monad.Trans.Except (ExceptT (ExceptT))
 import Core (run)
 import Discover (ChallengeMap, ChallengeSpec (..), lookupSolution)
-import Load (challengeData)
+import Load (ChallengeData (_cdInput), challengeData)
 import System.Environment (getArgs)
 import Text.Read (readMaybe)
 import Util (eitherIO)
@@ -37,7 +37,7 @@ parse (d : p : _) = do
   return $ CS day part
 
 loadInput :: Integer -> ChallengeSpec -> IO String
-loadInput yr cs = eitherIO $ ExceptT $ challengeData yr cs
+loadInput yr cs = eitherIO $ ExceptT $ _cdInput <$> challengeData yr cs
 
 runChallenge :: Integer -> ChallengeMap -> ChallengeSpec -> IO ()
 runChallenge yr cm cs = do

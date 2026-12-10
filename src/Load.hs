@@ -1,4 +1,4 @@
-module Load (challengeData) where
+module Load (ChallengeData (..), challengeData) where
 
 import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), dayInt, defaultAoCOpts, partChar, runAoC)
 import Config (Config (Cfg, _cfgEmail, _cfgRepo, _cfgSession), configFile, defConfPath)
@@ -13,7 +13,10 @@ import System.FilePath (takeDirectory, (<.>))
 import Text.Printf (printf)
 import Util (maybeToError, readFileMaybe)
 
-type Input = Either [String] String
+data ChallengeData = CD
+  { _cdInput :: Either [String] String,
+    _cdTests :: [(String, String)]
+  }
 
 data ChallengePaths = CP
   { _cpInput :: FilePath,
@@ -42,10 +45,12 @@ getOpts yr = do
 ensureDirectories :: FilePath -> IO ()
 ensureDirectories = createDirectoryIfMissing True . takeDirectory
 
-challengeData :: Integer -> ChallengeSpec -> IO Input
+challengeData :: Integer -> ChallengeSpec -> IO ChallengeData
 challengeData yr cs@CS {..} = do
-  ensureDirectories _cpInput
-  runExceptT $ asum [maybeToError [printf "file not found at %s" _cpInput] =<< liftIO (readFileMaybe _cpInput), fetchInput]
+  mapM_ ensureDirectories [_cpInput, _cpTests]
+  inp <- runExceptT $ asum [maybeToError [printf "file not found at %s" _cpInput] =<< liftIO (readFileMaybe _cpInput), fetchInput]
+  tests <- maybe [] parseTests <$> readFileMaybe _cpTests
+  return $ CD inp tests
   where
     CP {..} = challengePaths yr cs
     fetchInput :: ExceptT [String] IO String
@@ -54,6 +59,9 @@ challengeData yr cs@CS {..} = do
       inp <- ExceptT $ bimap showAoCError unpack <$> runAoC opts (AoCInput _csDay)
       liftIO $ writeFile _cpInput inp
       return inp
+
+parseTests :: String -> [(String, String)]
+parseTests _ = []
 
 showAoCError :: AoCError -> [String]
 showAoCError = \case
