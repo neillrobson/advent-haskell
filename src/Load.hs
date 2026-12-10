@@ -1,13 +1,13 @@
 module Load (challengeData) where
 
-import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), Day, dayInt, defaultAoCOpts, runAoC)
+import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), Day, Part (Part1), dayInt, defaultAoCOpts, partChar, runAoC)
 import Config (Config (Cfg, _cfgEmail, _cfgRepo, _cfgSession), configFile, defConfPath)
 import Control.Applicative (asum)
 import Control.Monad.IO.Class (MonadIO (liftIO))
 import Control.Monad.Trans.Except (ExceptT (ExceptT), runExceptT)
 import Data.Bifunctor (Bifunctor (bimap))
 import Data.Text (pack, unpack)
-import Discover (ChallengeSpec)
+import Discover (ChallengeSpec (..))
 import System.Directory (createDirectoryIfMissing)
 import System.FilePath (takeDirectory, (<.>))
 import Text.Printf (printf)
@@ -21,10 +21,14 @@ data ChallengePaths = CP
   }
 
 challengePaths :: Integer -> ChallengeSpec -> ChallengePaths
-challengePaths = undefined
-
-inputPath :: Integer -> Day -> FilePath
-inputPath year (dayInt -> d) = printf "data/%04d/%02d" year d <.> ".txt"
+challengePaths year CS {..} =
+  CP
+    { _cpInput = printf "data/%04d/%02d" year d <.> ".txt",
+      _cpTests = printf "test-data/%04d/%02d%c" year d p <.> ".txt"
+    }
+  where
+    d = dayInt _csDay
+    p = partChar _csPart
 
 getOpts :: Integer -> ExceptT [String] IO AoCOpts
 getOpts yr = do
@@ -40,15 +44,15 @@ ensureDirectories = createDirectoryIfMissing True . takeDirectory
 
 challengeData :: Integer -> Day -> IO Input
 challengeData yr day = do
-  ensureDirectories path
-  runExceptT $ asum [maybeToError [printf "file not found at %s" path] =<< liftIO (readFileMaybe path), fetchInput]
+  ensureDirectories _cpInput
+  runExceptT $ asum [maybeToError [printf "file not found at %s" _cpInput] =<< liftIO (readFileMaybe _cpInput), fetchInput]
   where
-    path = inputPath yr day
+    CP {..} = challengePaths yr (CS day Part1)
     fetchInput :: ExceptT [String] IO String
     fetchInput = do
       opts <- getOpts yr
       inp <- ExceptT $ bimap showAoCError unpack <$> runAoC opts (AoCInput day)
-      liftIO $ writeFile path inp
+      liftIO $ writeFile _cpInput inp
       return inp
 
 showAoCError :: AoCError -> [String]

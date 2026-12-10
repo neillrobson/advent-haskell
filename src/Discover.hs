@@ -1,7 +1,7 @@
 {-# LANGUAGE DeriveLift #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
-module Discover (ChallengeSpec, ChallengeMap, mkChallengeMap, solutionList) where
+module Discover (ChallengeSpec (..), ChallengeMap, mkChallengeMap, solutionList) where
 
 import Advent (Day, Part (..), dayInt, mkDay_, partChar)
 import Core (SomeSolution (MkSomeSol))
