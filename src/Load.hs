@@ -7,12 +7,21 @@ import Control.Monad.IO.Class (MonadIO (liftIO))
 import Control.Monad.Trans.Except (ExceptT (ExceptT), runExceptT)
 import Data.Bifunctor (Bifunctor (bimap))
 import Data.Text (pack, unpack)
+import Discover (ChallengeSpec)
 import System.Directory (createDirectoryIfMissing)
 import System.FilePath (takeDirectory, (<.>))
 import Text.Printf (printf)
 import Util (maybeToError, readFileMaybe)
 
 type Input = Either [String] String
+
+data ChallengePaths = CP
+  { _cpInput :: FilePath,
+    _cpTests :: FilePath
+  }
+
+challengePaths :: Integer -> ChallengeSpec -> ChallengePaths
+challengePaths = undefined
 
 inputPath :: Integer -> Day -> FilePath
 inputPath year (dayInt -> d) = printf "data/%04d/%02d" year d <.> ".txt"

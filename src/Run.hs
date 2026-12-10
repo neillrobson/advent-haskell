@@ -1,10 +1,10 @@
-module Run (ChallengeBundle (CB), ChallengeMap, mainFor) where
+module Run (ChallengeBundle (CB), mainFor) where
 
 import Advent (Day, Part (..), mkDay)
 import Control.Monad.Trans.Except (ExceptT (ExceptT))
-import Core (SomeSolution, run)
-import Data.Map (Map)
+import Core (run)
 import qualified Data.Map as M
+import Discover (ChallengeMap)
 import Load (challengeData)
 import System.Environment (getArgs)
 import Text.Read (readMaybe)
@@ -14,8 +14,6 @@ data ChallengeBundle = CB
   { _cbYear :: Integer,
     _cbMap :: ChallengeMap
   }
-
-type ChallengeMap = Map Day (Map Part SomeSolution)
 
 --------------------------------------------------------------------------------
 

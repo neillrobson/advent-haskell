@@ -2,8 +2,8 @@ module AOC2015 (main) where
 
 import AOC2015.Day01
 import AOC2015.Day02
-import Discover (mkChallengeMap, solutionList)
-import Run (ChallengeBundle (CB), ChallengeMap, mainFor)
+import Discover (ChallengeMap, mkChallengeMap, solutionList)
+import Run (ChallengeBundle (CB), mainFor)
 
 challenges :: ChallengeMap
 challenges = mkChallengeMap $solutionList
