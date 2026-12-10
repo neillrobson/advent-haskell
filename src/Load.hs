@@ -7,9 +7,12 @@ import Control.Monad.IO.Class (MonadIO (liftIO))
 import Control.Monad.Trans.Except (ExceptT (ExceptT), runExceptT)
 import Data.Bifunctor (Bifunctor (bimap))
 import Data.Text (pack, unpack)
+import Data.Void (Void)
 import Discover (ChallengeSpec (..))
 import System.Directory (createDirectoryIfMissing)
 import System.FilePath (takeDirectory, (<.>))
+import qualified Text.Megaparsec as MP
+import qualified Text.Megaparsec.Char as MP
 import Text.Printf (printf)
 import Util (maybeToError, readFileMaybe)
 
@@ -17,6 +20,7 @@ data ChallengeData = CD
   { _cdInput :: Either [String] String,
     _cdTests :: [(String, String)]
   }
+  deriving (Show)
 
 data ChallengePaths = CP
   { _cpInput :: FilePath,
@@ -49,7 +53,12 @@ challengeData :: Integer -> ChallengeSpec -> IO ChallengeData
 challengeData yr cs@CS {..} = do
   mapM_ ensureDirectories [_cpInput, _cpTests]
   inp <- runExceptT $ asum [maybeToError [printf "file not found at %s" _cpInput] =<< liftIO (readFileMaybe _cpInput), fetchInput]
-  tests <- maybe [] parseTests <$> readFileMaybe _cpTests
+  tests <-
+    readFileMaybe _cpTests >>= \case
+      Nothing -> pure []
+      Just s -> case MP.parse parseTests _cpTests s of
+        Left e -> [] <$ putStrLn (MP.errorBundlePretty e)
+        Right t -> pure t
   return $ CD inp tests
   where
     CP {..} = challengePaths yr cs
@@ -60,8 +69,20 @@ challengeData yr cs@CS {..} = do
       liftIO $ writeFile _cpInput inp
       return inp
 
-parseTests :: String -> [(String, String)]
-parseTests _ = []
+--------------------------------------------------------------------------------
+
+type Parser = MP.Parsec Void String
+
+parseTests :: Parser [(String, String)]
+parseTests = MP.many parseOne <* MP.eof
+  where
+    parseOne = do
+      inp <- MP.manyTill MP.anySingle $ MP.lookAhead "\n>>>"
+      _ <- "\n>>>"
+      ans <- MP.space1 *> MP.many (MP.noneOf ['\n']) <* "\n"
+      return (inp, ans)
+
+--------------------------------------------------------------------------------
 
 showAoCError :: AoCError -> [String]
 showAoCError = \case
