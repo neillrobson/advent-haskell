@@ -2,6 +2,9 @@ module AOC2026.Day05 () where
 
 import Control.Monad.State (MonadState (get, put), State)
 import Data.Text (pack, replace, unpack)
+import Data.Void (Void)
+import qualified Text.Megaparsec as MP
+import qualified Text.Megaparsec.Char as MP
 
 --------------------------------------------------------------------------------
 
@@ -36,3 +39,17 @@ octalRep a = r + 10 * octalRep d
 
 bBksp :: Button
 bBksp = get >>= put . (`div` 10)
+
+--------------------------------------------------------------------------------
+
+type Parser = MP.Parsec Void String
+
+parseButtons :: Parser [Button]
+parseButtons = MP.many parseButton <* MP.eof
+
+parseButton :: Parser Button
+parseButton = do
+  undefined
+
+withBrackets :: Parser Button -> Parser Button
+withBrackets pb = MP.char '[' *> pb <* MP.char ']' <* MP.many MP.space
