@@ -1,4 +1,4 @@
-module AOC2026.Day04 (day04a) where
+module AOC2026.Day04 (day04a, day04b) where
 
 import Control.Applicative (asum)
 import Control.Monad (when)
@@ -11,6 +11,9 @@ import Util (stripNewline)
 
 day04a :: [String] :~> Integer
 day04a = MkSol (Just . lines . stripNewline) (Just . solveA) show
+
+day04b :: String :~> Integer
+day04b = MkSol (Just . concat . lines . stripNewline) (Just . solveB) show
 
 tryChar :: Char -> StateT (Seq Char) Maybe Char
 tryChar c = do
@@ -26,19 +29,11 @@ tryChar c = do
 tryStr :: String -> StateT (Seq Char) Maybe String
 tryStr = traverse tryChar
 
-{-
-runStateT (tryStr "o??v???y") (fromList "ovyvo")
-Just ("o??v???y",fromList "voovy")
-
-runStateT (tryStr "o??v???y") (fromList "o??v?")
-Just ("o??v???y",fromList "v?o?y")
--}
-
-shortestPrefix :: String -> Integer
-shortestPrefix s =
+solveB :: String -> Integer
+solveB s =
   let prefixes = inits s
       shortest = asum $ map (execStateT (tryStr s) . fromList) prefixes
    in toInteger $ maybe (length s) length shortest
 
 solveA :: [String] -> Integer
-solveA = sum . map shortestPrefix
+solveA = sum . map solveB
