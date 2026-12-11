@@ -1,8 +1,10 @@
 module AOC2026.Day04 () where
 
+import Control.Applicative (asum)
 import Control.Monad (when)
-import Control.Monad.State (MonadState (get, put), StateT)
-import Data.Sequence (Seq (Empty, (:<|)), (|>))
+import Control.Monad.State (MonadState (get, put), StateT, execStateT)
+import Data.List (inits)
+import Data.Sequence (Seq (Empty, (:<|)), fromList, (|>))
 import Text.Printf (printf)
 
 tryChar :: Char -> StateT (Seq Char) Maybe Char
@@ -26,3 +28,9 @@ Just ("o??v???y",fromList "voovy")
 runStateT (tryStr "o??v???y") (fromList "o??v?")
 Just ("o??v???y",fromList "v?o?y")
 -}
+
+shortestPrefix :: String -> Integer
+shortestPrefix s =
+  let prefixes = inits s
+      shortest = asum $ map (execStateT (tryStr s) . fromList) prefixes
+   in toInteger $ maybe (length s) length shortest
