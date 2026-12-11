@@ -1,11 +1,16 @@
-module AOC2026.Day04 () where
+module AOC2026.Day04 (day04a) where
 
 import Control.Applicative (asum)
 import Control.Monad (when)
 import Control.Monad.State (MonadState (get, put), StateT, execStateT)
+import Core ((:~>) (MkSol))
 import Data.List (inits)
 import Data.Sequence (Seq (Empty, (:<|)), fromList, (|>))
 import Text.Printf (printf)
+import Util (stripNewline)
+
+day04a :: [String] :~> Integer
+day04a = MkSol (Just . lines . stripNewline) (Just . solveA) show
 
 tryChar :: Char -> StateT (Seq Char) Maybe Char
 tryChar c = do
@@ -34,3 +39,6 @@ shortestPrefix s =
   let prefixes = inits s
       shortest = asum $ map (execStateT (tryStr s) . fromList) prefixes
    in toInteger $ maybe (length s) length shortest
+
+solveA :: [String] -> Integer
+solveA = sum . map shortestPrefix
