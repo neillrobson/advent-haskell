@@ -1,4 +1,4 @@
-module Util (readFileMaybe, stripNewline, maybeToError, eitherIO) where
+module Util (readFileMaybe, stripNewline, maybeToError, eitherIO, eitherToAlternative) where
 
 import Control.Applicative (Alternative (empty))
 import Control.DeepSeq (force)

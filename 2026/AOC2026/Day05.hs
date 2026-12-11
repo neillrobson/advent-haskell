@@ -1,5 +1,6 @@
 module AOC2026.Day05 () where
 
+import Control.Applicative (asum)
 import Control.Monad.State (MonadState (get, put), State)
 import Data.Text (pack, replace, unpack)
 import Data.Void (Void)
@@ -44,12 +45,44 @@ bBksp = get >>= put . (`div` 10)
 
 type Parser = MP.Parsec Void String
 
+mainParse :: String -> Maybe [Button]
+mainParse = MP.parseMaybe parseButtons
+
 parseButtons :: Parser [Button]
 parseButtons = MP.many parseButton <* MP.eof
 
 parseButton :: Parser Button
-parseButton = do
-  undefined
+parseButton = asum [parseBMult, parseBDiv, parseBReplace, parseBAppend, parseBOctal, parseBBksp]
 
 withBrackets :: Parser Button -> Parser Button
 withBrackets pb = MP.char '[' *> pb <* MP.char ']' <* MP.many MP.space
+
+parseBAppend :: Parser Button
+parseBAppend = withBrackets $ do
+  i <- MP.digitChar
+  return $ bAppend $ read [i]
+
+parseBMult :: Parser Button
+parseBMult = withBrackets $ do
+  _ <- MP.char '*'
+  i <- MP.digitChar
+  return $ bMult $ read [i]
+
+parseBDiv :: Parser Button
+parseBDiv = withBrackets $ do
+  _ <- MP.char '/'
+  i <- MP.digitChar
+  return $ bDiv $ read [i]
+
+parseBReplace :: Parser Button
+parseBReplace = withBrackets $ do
+  a <- MP.digitChar
+  _ <- MP.string "->"
+  b <- MP.digitChar
+  return $ bReplace (read [a]) (read [b])
+
+parseBOctal :: Parser Button
+parseBOctal = withBrackets $ MP.string "oct" >> pure bOctal
+
+parseBBksp :: Parser Button
+parseBBksp = withBrackets $ MP.string "bksp" >> pure bBksp
