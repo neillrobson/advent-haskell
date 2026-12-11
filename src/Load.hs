@@ -1,6 +1,6 @@
-module Load (ChallengeData (..), challengeData) where
+module Load (ChallengeData (..), challengeData, challengeData_) where
 
-import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), dayInt, defaultAoCOpts, partChar, runAoC)
+import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), Part (..), dayInt, defaultAoCOpts, mkDay_, partChar, runAoC)
 import Config (Config (Cfg, _cfgEmail, _cfgRepo, _cfgSession), configFile, defConfPath)
 import Control.Applicative (asum)
 import Control.Monad.IO.Class (MonadIO (liftIO))
@@ -68,6 +68,13 @@ challengeData yr cs@CS {..} = do
       inp <- ExceptT $ bimap showAoCError unpack <$> runAoC opts (AoCInput _csDay)
       liftIO $ writeFile _cpInput inp
       return inp
+
+challengeData_ :: Integer -> Integer -> Integer -> IO ChallengeData
+challengeData_ yr dInt pInt = challengeData yr cs
+  where
+    day = mkDay_ dInt
+    part = if pInt == 1 then Part1 else Part2
+    cs = CS day part
 
 --------------------------------------------------------------------------------
 

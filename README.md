@@ -12,12 +12,19 @@ To run a given solution for a year/day/part:
 stack exec aoc2015 1 a
 ```
 
-To interactively mess around with utilities inside a specific day:
+To interactively experiment with a specific day:
 
 ```ghci
 -- Open a shell with `stack ghci`
 :l AOC2015.Day01
 Core.runSol "((()(())" day01a
+```
+
+To interactively run tests for a specific day:
+
+```ghci
+cd <- Load.challengeData_ 2015 1 1
+Core.testSol (Load._cdTests cd) day01a
 ```
 
 ### Advent of Code API

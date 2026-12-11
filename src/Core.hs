@@ -1,6 +1,8 @@
-module Core ((:~>) (..), run, runSol, SomeSolution (..)) where
+module Core ((:~>) (..), run, runSol, test, testSol, SomeSolution (..)) where
 
-import Control.Monad ((<=<))
+import Control.Monad (forM_, (<=<))
+import Data.Maybe (fromMaybe)
+import Text.Printf (printf)
 
 data a :~> b = MkSol
   { sParse :: String -> Maybe a,
@@ -20,3 +22,27 @@ runSol inp sol = case execSol sol inp of
 
 run :: String -> SomeSolution -> IO ()
 run inp (MkSomeSol sol) = runSol inp sol
+
+--------------------------------------------------------------------------------
+
+runOneTest :: (String, String) -> a :~> b -> IO (Maybe String)
+runOneTest (inp, out) sol = do
+  let act = execSol sol inp
+  case act of
+    Nothing -> putStr "X"
+    Just val -> putStr $ if val == out then "." else "X"
+  return act
+
+testSol :: [(String, String)] -> a :~> b -> IO ()
+testSol ts sol = do
+  results <- traverse (`runOneTest` sol) ts
+  putStrLn ""
+  let fails = filter (\(_, e, a) -> Just e /= a) $ zipWith (uncurry (,,)) ts results
+  forM_ fails $ \(inp, e, a) -> do
+    putStrLn "==========="
+    putStrLn "with input:"
+    putStrLn inp
+    putStrLn $ printf "got: %s; expected %s" (fromMaybe "Nothing" a) e
+
+test :: [(String, String)] -> SomeSolution -> IO ()
+test ts (MkSomeSol sol) = testSol ts sol
