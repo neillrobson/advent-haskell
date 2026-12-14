@@ -2,7 +2,7 @@ module AOC2026.Day05 (day05a) where
 
 import Control.Monad.State (MonadState (get, put), State, execState)
 import Core ((:~>) (MkSol))
-import Data.List (nub, subsequences)
+import Data.List (nub)
 import Data.Text (pack, replace, unpack)
 import Data.Void (Void)
 import qualified Text.Megaparsec as MP
@@ -15,10 +15,14 @@ day05a = MkSol mainParse (Just . solveA) show
 --------------------------------------------------------------------------------
 
 solveA :: [Button] -> Integer
-solveA = sum . nub . map applyButtons . combosUpToThree
+solveA = sum . nub . map applyButtons . combosUpTo 3
 
-combosUpToThree :: [a] -> [[a]]
-combosUpToThree = filter ((<= 3) . length) . subsequences
+combosUpTo :: Int -> [a] -> [[a]]
+combosUpTo 0 _ = [[]]
+combosUpTo n xs = ((:) <$> xs <*> takeWhile ((== n') . length) prev) ++ prev
+  where
+    n' = n - 1
+    prev = combosUpTo (n - 1) xs
 
 applyButtons :: [Button] -> Integer
 applyButtons = (`execState` 0) . sequence_
