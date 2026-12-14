@@ -1,5 +1,6 @@
 module AOC2026.Day05 (day05a) where
 
+import Control.Monad (unless)
 import Control.Monad.State (MonadState (get, put), State, execState)
 import Core ((:~>) (MkSol))
 import Data.List (nub)
@@ -46,10 +47,13 @@ toButton = \case
 bAppend :: Integer -> Button
 bAppend a = do
   s <- get
-  put $ if s == 0 then a else read (show s ++ show a)
+  unless (s > 999) $ put $ if s == 0 then a else read (show s ++ show a)
 
 bMult :: Integer -> Button
-bMult a = get >>= put . (* a)
+bMult a = do
+  s <- get
+  let s' = s * a
+  unless (s' > 9999) $ put s'
 
 bDiv :: Integer -> Button
 bDiv a = get >>= put . (`div` a)
@@ -62,7 +66,10 @@ bReplace (show -> a) (show -> b) = do
     repl (pack -> ta) (pack -> tb) (pack -> s) = unpack $ replace ta tb s
 
 bOctal :: Button
-bOctal = get >>= put . octalRep
+bOctal = do
+  s <- get
+  let s' = octalRep s
+  unless (s' > 9999) $ put s'
 
 octalRep :: Integer -> Integer
 octalRep 0 = 0
