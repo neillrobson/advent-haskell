@@ -1,11 +1,11 @@
 module AOC2026.Day05 () where
 
-import Control.Applicative (asum)
 import Control.Monad.State (MonadState (get, put), State, execState)
 import Data.Text (pack, replace, unpack)
 import Data.Void (Void)
 import qualified Text.Megaparsec as MP
 import qualified Text.Megaparsec.Char as MP
+import qualified Text.Megaparsec.Char.Lexer as L
 
 --------------------------------------------------------------------------------
 
@@ -57,38 +57,50 @@ mainParse = MP.parseMaybe parseButtons
 parseButtons :: Parser [Button]
 parseButtons = MP.many parseButton <* MP.eof
 
+parseBBody :: Parser Button
+parseBBody =
+  MP.choice
+    [ parseBMult,
+      parseBDiv,
+      -- replace and append share a common prefix
+      MP.try parseBReplace,
+      parseBAppend,
+      parseBOctal,
+      parseBBksp
+    ]
+
 parseButton :: Parser Button
-parseButton = asum $ map MP.try [parseBMult, parseBDiv, parseBReplace, parseBAppend, parseBOctal, parseBBksp]
+parseButton = withBrackets parseBBody
 
 withBrackets :: Parser Button -> Parser Button
-withBrackets pb = MP.char '[' *> pb <* MP.char ']' <* MP.space
+withBrackets = L.lexeme MP.space . MP.between (MP.char '[') (MP.char ']')
 
 parseBAppend :: Parser Button
-parseBAppend = withBrackets $ do
+parseBAppend = do
   i <- MP.digitChar
   return $ bAppend $ read [i]
 
 parseBMult :: Parser Button
-parseBMult = withBrackets $ do
+parseBMult = do
   _ <- MP.char '*'
   i <- MP.digitChar
   return $ bMult $ read [i]
 
 parseBDiv :: Parser Button
-parseBDiv = withBrackets $ do
+parseBDiv = do
   _ <- MP.char '/'
   i <- MP.digitChar
   return $ bDiv $ read [i]
 
 parseBReplace :: Parser Button
-parseBReplace = withBrackets $ do
+parseBReplace = do
   a <- MP.digitChar
   _ <- MP.string "->"
   b <- MP.digitChar
   return $ bReplace (read [a]) (read [b])
 
 parseBOctal :: Parser Button
-parseBOctal = withBrackets $ MP.string "oct" >> pure bOctal
+parseBOctal = MP.string "oct" >> pure bOctal
 
 parseBBksp :: Parser Button
-parseBBksp = withBrackets $ MP.string "bksp" >> pure bBksp
+parseBBksp = MP.string "bksp" >> pure bBksp
