@@ -1,9 +1,9 @@
-module AOC2026.Day05 (day05a) where
+module AOC2026.Day05 (day05a, day05b) where
 
 import Control.Monad (unless)
 import Control.Monad.State (MonadState (get, put), State, execState)
 import Core ((:~>) (MkSol))
-import Data.List (nub)
+import Data.List (nub, sort)
 import Data.Text (pack, replace, unpack)
 import Data.Void (Void)
 import qualified Text.Megaparsec as MP
@@ -12,6 +12,9 @@ import qualified Text.Megaparsec.Char.Lexer as L
 
 day05a :: [Button] :~> Integer
 day05a = MkSol mainParse (Just . solveA) show
+
+day05b :: [Button] :~> Integer
+day05b = MkSol mainParse (Just . solveB) show
 
 --------------------------------------------------------------------------------
 
@@ -27,6 +30,17 @@ combosUpTo n xs = ((:) <$> xs <*> takeWhile ((== n') . length) prev) ++ prev
 
 applyButtons :: [Button] -> Integer
 applyButtons = (`execState` 0) . sequence_
+
+--------------------------------------------------------------------------------
+
+expandWorld :: [Button] -> [Integer] -> [Integer]
+expandWorld bs is = sort $ nub $ execState <$> (pure () : bs) <*> is
+
+converge :: (Eq a) => (a -> a) -> a -> a
+converge = until =<< ((==) =<<)
+
+solveB :: [Button] -> Integer
+solveB inp = sum $ converge (expandWorld inp) [0]
 
 --------------------------------------------------------------------------------
 
