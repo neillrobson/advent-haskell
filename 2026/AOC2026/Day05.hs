@@ -1,7 +1,7 @@
 module AOC2026.Day05 () where
 
 import Control.Applicative (asum)
-import Control.Monad.State (MonadState (get, put), State)
+import Control.Monad.State (MonadState (get, put), State, execState)
 import Data.Text (pack, replace, unpack)
 import Data.Void (Void)
 import qualified Text.Megaparsec as MP
@@ -45,6 +45,12 @@ bBksp = get >>= put . (`div` 10)
 
 type Parser = MP.Parsec Void String
 
+debugParseBs :: Parser [Button] -> String -> IO ()
+debugParseBs p = MP.parseTest (map (`execState` 0) <$> p)
+
+debugParseB :: Parser Button -> String -> IO ()
+debugParseB p = MP.parseTest ((`execState` 0) <$> p)
+
 mainParse :: String -> Maybe [Button]
 mainParse = MP.parseMaybe parseButtons
 
@@ -52,10 +58,10 @@ parseButtons :: Parser [Button]
 parseButtons = MP.many parseButton <* MP.eof
 
 parseButton :: Parser Button
-parseButton = asum [parseBMult, parseBDiv, parseBReplace, parseBAppend, parseBOctal, parseBBksp]
+parseButton = asum $ map MP.try [parseBMult, parseBDiv, parseBReplace, parseBAppend, parseBOctal, parseBBksp]
 
 withBrackets :: Parser Button -> Parser Button
-withBrackets pb = MP.char '[' *> pb <* MP.char ']' <* MP.many MP.space
+withBrackets pb = MP.char '[' *> pb <* MP.char ']' <* MP.space
 
 parseBAppend :: Parser Button
 parseBAppend = withBrackets $ do
