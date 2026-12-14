@@ -25,7 +25,19 @@ applyButtons = (`execState` 0) . sequence_
 
 --------------------------------------------------------------------------------
 
+data ButtonSpec = Append Integer | Mult Integer | Div Integer | Replace Integer Integer | Octal | Bksp
+  deriving (Show, Eq)
+
 type Button = State Integer ()
+
+toButton :: ButtonSpec -> Button
+toButton = \case
+  Append i -> bAppend i
+  Mult i -> bMult i
+  Div i -> bDiv i
+  Replace a b -> bReplace a b
+  Octal -> bOctal
+  Bksp -> bBksp
 
 bAppend :: Integer -> Button
 bAppend a = do
@@ -62,12 +74,12 @@ bBksp = get >>= put . (`div` 10)
 type Parser = MP.Parsec Void String
 
 mainParse :: String -> Maybe [Button]
-mainParse = MP.parseMaybe parseButtons
+mainParse = MP.parseMaybe (map toButton <$> parseButtons)
 
-parseButtons :: Parser [Button]
+parseButtons :: Parser [ButtonSpec]
 parseButtons = MP.many parseButton <* MP.eof
 
-parseBBody :: Parser Button
+parseBBody :: Parser ButtonSpec
 parseBBody =
   MP.choice
     [ parseBMult,
@@ -79,38 +91,38 @@ parseBBody =
       parseBBksp
     ]
 
-parseButton :: Parser Button
+parseButton :: Parser ButtonSpec
 parseButton = withBrackets parseBBody
 
-withBrackets :: Parser Button -> Parser Button
+withBrackets :: Parser ButtonSpec -> Parser ButtonSpec
 withBrackets = L.lexeme MP.space . MP.between (MP.char '[') (MP.char ']')
 
-parseBAppend :: Parser Button
+parseBAppend :: Parser ButtonSpec
 parseBAppend = do
   i <- MP.digitChar
-  return $ bAppend $ read [i]
+  return $ Append $ read [i]
 
-parseBMult :: Parser Button
+parseBMult :: Parser ButtonSpec
 parseBMult = do
   _ <- MP.char '*'
   i <- MP.digitChar
-  return $ bMult $ read [i]
+  return $ Mult $ read [i]
 
-parseBDiv :: Parser Button
+parseBDiv :: Parser ButtonSpec
 parseBDiv = do
   _ <- MP.char '/'
   i <- MP.digitChar
-  return $ bDiv $ read [i]
+  return $ Div $ read [i]
 
-parseBReplace :: Parser Button
+parseBReplace :: Parser ButtonSpec
 parseBReplace = do
   a <- MP.digitChar
   _ <- MP.string "->"
   b <- MP.digitChar
-  return $ bReplace (read [a]) (read [b])
+  return $ Replace (read [a]) (read [b])
 
-parseBOctal :: Parser Button
-parseBOctal = MP.string "oct" >> pure bOctal
+parseBOctal :: Parser ButtonSpec
+parseBOctal = MP.string "oct" >> pure Octal
 
-parseBBksp :: Parser Button
-parseBBksp = MP.string "bksp" >> pure bBksp
+parseBBksp :: Parser ButtonSpec
+parseBBksp = MP.string "bksp" >> pure Bksp
