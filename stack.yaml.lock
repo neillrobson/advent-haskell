@@ -5,16 +5,15 @@
 
 packages:
 - completed:
-    hackage: advent-of-code-api-0.2.11.0@sha256:4e02ef144833014de042b14fe3209a89ca14bfe03b466340d9d2e2b8c4d7bd34,2276
+    hackage: advent-of-code-api-0.2.13.0@sha256:940c14c1c8b63996efbc58d3809b18e85b3c1f8103a0573a5061a277cc2d3be1,2365
     pantry-tree:
-      sha256: 5de2285057858615448e5e0fe0724948ee7a09f5184d6c84d886119c5928ee39
+      sha256: e5d8a944fc94dd44e8aeb18cd254e094a1b42f79eac892f0e2b37e1d7001d1db
       size: 1185
   original:
-    hackage: advent-of-code-api-0.2.11.0
+    hackage: advent-of-code-api-0.2.13.0
 snapshots:
 - completed:
-    sha256: 238fa745b64f91184f9aa518fe04bdde6552533d169b0da5256670df83a0f1a9
-    size: 721141
-    url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/22/44.yaml
-  original:
-    url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/22/44.yaml
+    sha256: 3f834afadc3b7b309e5521dcc615d18bc1d11233f2ca1104ca9604508c0ccf5d
+    size: 732538
+    url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/24/72.yaml
+  original: lts-24.72
