@@ -16,6 +16,11 @@ Repeat until you hit the opposite corner.
 
 type Graph = IntMap [Int]
 
+findCorner :: Graph -> Maybe Int
+findCorner = M.foldrWithKey go Nothing
+  where
+    go i vs acc = if length vs == 2 then Just i else acc
+
 middle :: [a] -> a
 middle xs =
   let xSeq = Seq.fromList xs
@@ -39,4 +44,4 @@ findDiag g omit v = do
   return (found, next)
 
 testGraph :: Graph
-testGraph = M.fromList [(1, [2, 3]), (2, [1, 4]), (3, [1, 4]), (4, [2, 3])]
+testGraph = M.fromList [(1, [2, 4]), (2, [1, 5, 3]), (3, [2, 6]), (4, [1, 5, 7]), (5, [2, 4, 6, 8]), (6, [3, 5, 9]), (7, [4, 8]), (8, [5, 7, 9]), (9, [6, 8])]
