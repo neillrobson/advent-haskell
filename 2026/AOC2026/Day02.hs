@@ -32,7 +32,7 @@ waypoints :: [Waypoint]
 waypoints = cycle wps
 
 nextDist :: Waypoint -> Waypoint -> Int
-nextDist a b = (+ 1) $ length $ takeWhile (/= b) $ tail $ dropWhile (/= a) waypoints
+nextDist a b = (+ 1) $ length $ takeWhile (/= b) $ drop 1 $ dropWhile (/= a) waypoints
 
 solveA :: [Waypoint] -> Integer
 solveA = toInteger . snd . foldl' (\(a, i) b -> (b, i + nextDist a b)) (Red, 0)
@@ -53,7 +53,7 @@ data TravelState = TS
   deriving (Show)
 
 wpsAfter :: Waypoint -> [Waypoint]
-wpsAfter wp = take (length wps) $ tail $ dropWhile (/= wp) waypoints
+wpsAfter wp = take (length wps) $ drop 1 $ dropWhile (/= wp) waypoints
 
 takeStep :: State TravelState ()
 takeStep = do
