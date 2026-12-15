@@ -3,7 +3,6 @@ module AOC2026.Day02 (day02a, day02b) where
 import Control.Monad (unless)
 import Control.Monad.State (MonadState (get, put), State, evalState, gets)
 import Core ((:~>) (MkSol))
-import Data.Foldable (Foldable (foldl'))
 import Data.Map (Map)
 import qualified Data.Map as M
 import Util (stripNewline)

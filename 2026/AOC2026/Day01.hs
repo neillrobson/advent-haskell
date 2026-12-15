@@ -1,7 +1,7 @@
 module AOC2026.Day01 (day01a, day01b) where
 
 import Core ((:~>) (MkSol))
-import Data.List (foldl', nub, sortOn)
+import Data.List (nub, sortOn)
 import Data.Maybe (mapMaybe)
 import Text.Read (readMaybe)
 

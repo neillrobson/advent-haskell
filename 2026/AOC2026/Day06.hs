@@ -4,7 +4,7 @@ import Control.Monad (guard)
 import Core ((:~>) (MkSol))
 import Data.IntMap (IntMap)
 import qualified Data.IntMap as M
-import Data.List (find, foldl', foldl1', intersect, (\\))
+import Data.List (find, foldl1', intersect, (\\))
 import qualified Data.Sequence as Seq
 import Data.Void (Void)
 import qualified Text.Megaparsec as MP
