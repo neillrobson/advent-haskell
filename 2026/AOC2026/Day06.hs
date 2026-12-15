@@ -1,6 +1,7 @@
-module AOC2026.Day06 () where
+module AOC2026.Day06 (day06a) where
 
-import Control.Monad (guard, void)
+import Control.Monad (guard)
+import Core ((:~>) (MkSol))
 import Data.IntMap (IntMap)
 import qualified Data.IntMap as M
 import Data.List (find, foldl', foldl1', intersect, (\\))
@@ -9,6 +10,9 @@ import Data.Void (Void)
 import qualified Text.Megaparsec as MP
 import qualified Text.Megaparsec.Char as MP
 import qualified Text.Megaparsec.Char.Lexer as L
+
+day06a :: Graph :~> Int
+day06a = MkSol mainParse solveA show
 
 type Parser = MP.Parsec Void String
 
@@ -26,7 +30,7 @@ parseLine = do
   return $ map (i,) js ++ map (,i) js
 
 parseAll :: Parser [(Int, Int)]
-parseAll = concat <$> (MP.many (L.lexeme (void MP.eol) parseLine) <* MP.eof)
+parseAll = concat <$> (MP.many (L.lexeme MP.space parseLine) <* MP.eof)
 
 {-
 Start at any corner.
@@ -69,6 +73,3 @@ findDiag g omit v = do
   guard $ not (null nextAdj)
   found <- find (/= v) (foldl1' intersect nextAdj)
   return (found, next)
-
-testGraph :: Graph
-testGraph = M.fromList [(1, [2, 4]), (2, [1, 5, 3]), (3, [2, 6]), (4, [1, 5, 7]), (5, [2, 4, 6, 8]), (6, [3, 5, 9]), (7, [4, 8]), (8, [5, 7, 9]), (9, [6, 8])]
