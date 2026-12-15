@@ -4,6 +4,7 @@ import Control.Monad (guard)
 import Data.IntMap (IntMap)
 import qualified Data.IntMap as M
 import Data.List (find, foldl1', intersect, (\\))
+import qualified Data.Sequence as Seq
 
 {-
 Start at any corner.
@@ -14,6 +15,11 @@ Repeat until you hit the opposite corner.
 -}
 
 type Graph = IntMap [Int]
+
+middle :: [a] -> a
+middle xs =
+  let xSeq = Seq.fromList xs
+   in Seq.index xSeq $ Seq.length xSeq `div` 2
 
 getDiagonal :: Graph -> Int -> [Int]
 getDiagonal graph start = go $ Just (start, [])
