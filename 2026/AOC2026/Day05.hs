@@ -33,6 +33,9 @@ applyButtons = (`execState` 0) . sequence_
 
 --------------------------------------------------------------------------------
 
+-- Future optimization, we can definitely change the list to a Set, and avoid
+-- both the sort and nub operations.
+
 expandWorld :: [Button] -> [Integer] -> [Integer]
 expandWorld bs is = sort $ nub $ execState <$> (pure () : bs) <*> is
 
