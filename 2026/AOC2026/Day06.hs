@@ -16,6 +16,11 @@ Repeat until you hit the opposite corner.
 
 type Graph = IntMap [Int]
 
+solveA :: Graph -> Maybe Int
+solveA g = do
+  c <- findCorner g
+  return $ middle $ getDiagonal g c
+
 findCorner :: Graph -> Maybe Int
 findCorner = M.foldrWithKey go Nothing
   where
