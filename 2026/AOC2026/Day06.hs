@@ -1,10 +1,14 @@
 module AOC2026.Day06 (day06a) where
 
 import Control.Monad (guard)
+import Control.Monad.ST (runST)
+import Control.Monad.Trans.Class (lift)
+import Control.Monad.Trans.Maybe (MaybeT (runMaybeT), hoistMaybe)
 import Core ((:~>) (MkSol))
 import Data.IntMap (IntMap)
 import qualified Data.IntMap as M
 import Data.List (find, foldl1', intersect, (\\))
+import Data.STRef (newSTRef, readSTRef)
 import qualified Data.Sequence as Seq
 import Data.Void (Void)
 import qualified Text.Megaparsec as MP
@@ -13,6 +17,8 @@ import qualified Text.Megaparsec.Char.Lexer as L
 
 day06a :: Graph :~> Int
 day06a = MkSol mainParse solveA show
+
+--------------------------------------------------------------------------------
 
 type Parser = MP.Parsec Void String
 
@@ -31,6 +37,8 @@ parseLine = do
 
 parseAll :: Parser [(Int, Int)]
 parseAll = concat <$> (MP.many (L.lexeme MP.space parseLine) <* MP.eof)
+
+--------------------------------------------------------------------------------
 
 {-
 Start at any corner.
@@ -73,3 +81,13 @@ findDiag g omit v = do
   guard $ not (null nextAdj)
   found <- find (/= v) (foldl1' intersect nextAdj)
   return (found, next)
+
+--------------------------------------------------------------------------------
+
+coordGraph :: Graph -> Maybe (IntMap (Int, Int))
+coordGraph g = runST $ runMaybeT $ do
+  corner <- hoistMaybe $ findCorner g
+  coords <- lift $ newSTRef $ M.singleton corner (0, 0)
+  nextNodes <- hoistMaybe $ M.lookup corner g
+  queue <- lift $ newSTRef $ Seq.fromList nextNodes
+  lift $ readSTRef coords
