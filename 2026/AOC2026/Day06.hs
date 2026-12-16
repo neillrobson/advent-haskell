@@ -8,6 +8,7 @@ import Core ((:~>) (MkSol))
 import Data.IntMap (IntMap)
 import qualified Data.IntMap as M
 import Data.List (find, foldl1', intersect, (\\))
+import Data.Maybe (catMaybes, mapMaybe)
 import Data.STRef (newSTRef, readSTRef)
 import qualified Data.Sequence as Seq
 import Data.Void (Void)
@@ -87,7 +88,15 @@ findDiag g omit v = do
 coordGraph :: Graph -> Maybe (IntMap (Int, Int))
 coordGraph g = runST $ runMaybeT $ do
   corner <- hoistMaybe $ findCorner g
-  coords <- lift $ newSTRef $ M.singleton corner (0, 0)
+  coordsRef <- lift $ newSTRef $ M.singleton corner (0, 0)
   nextNodes <- hoistMaybe $ M.lookup corner g
-  queue <- lift $ newSTRef $ Seq.fromList nextNodes
-  lift $ readSTRef coords
+  let step Seq.Empty = pure ()
+      step (node Seq.:<| rest) = do
+        adj <- hoistMaybe $ M.lookup node g
+        coords <- lift $ readSTRef coordsRef
+        let adjWithCoords = map ((,) =<< (`M.lookup` coords)) adj
+            adjCoords = mapMaybe fst adjWithCoords
+            toProcess = map snd $ filter ((== Nothing) . fst) adjWithCoords
+        return ()
+  step $ Seq.fromList nextNodes
+  lift $ readSTRef coordsRef
