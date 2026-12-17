@@ -1,20 +1,22 @@
 module AOC2026.Day06 (day06a) where
 
-import Control.Monad (guard)
+import Control.Monad (guard, unless)
 import Control.Monad.ST (runST)
 import Control.Monad.Trans.Class (lift)
-import Control.Monad.Trans.Maybe (MaybeT (runMaybeT), hoistMaybe)
+import Control.Monad.Trans.Except (runExceptT)
 import Core ((:~>) (MkSol))
 import Data.IntMap (IntMap)
 import qualified Data.IntMap as M
 import Data.List (find, foldl1', intersect, (\\))
-import Data.Maybe (catMaybes, mapMaybe)
+import Data.Maybe (mapMaybe)
 import Data.STRef (newSTRef, readSTRef)
 import qualified Data.Sequence as Seq
 import Data.Void (Void)
 import qualified Text.Megaparsec as MP
 import qualified Text.Megaparsec.Char as MP
 import qualified Text.Megaparsec.Char.Lexer as L
+import Text.Printf (printf)
+import Util (maybeToError)
 
 day06a :: Graph :~> Int
 day06a = MkSol mainParse solveA show
@@ -85,18 +87,24 @@ findDiag g omit v = do
 
 --------------------------------------------------------------------------------
 
-coordGraph :: Graph -> Maybe (IntMap (Int, Int))
-coordGraph g = runST $ runMaybeT $ do
-  corner <- hoistMaybe $ findCorner g
-  coordsRef <- lift $ newSTRef $ M.singleton corner (0, 0)
-  nextNodes <- hoistMaybe $ M.lookup corner g
+coordGraph :: Graph -> Either String (IntMap (Int, Int))
+coordGraph g = runST $ runExceptT $ do
+  corner <- maybeToError "corner not found" $ findCorner g
+  nextNodes <- maybeToError (printf "adjacents for corner %d not found" corner) $ M.lookup corner g
+  let seedCoordList = case nextNodes of
+        (a : b : _) -> [(corner, (0, 0)), (a, (1, 0)), (b, (0, 1))]
+        (a : _) -> [(corner, (0, 0)), (a, (1, 0))]
+        _ -> [(corner, (0, 0))]
+  coordsRef <- lift $ newSTRef $ M.fromList seedCoordList
   let step Seq.Empty = pure ()
       step (node Seq.:<| rest) = do
-        adj <- hoistMaybe $ M.lookup node g
         coords <- lift $ readSTRef coordsRef
+        adj <- maybeToError (printf "adjacents for node %d not found" node) $ M.lookup node g
         let adjWithCoords = map ((,) =<< (`M.lookup` coords)) adj
             adjCoords = mapMaybe fst adjWithCoords
             toProcess = map snd $ filter ((== Nothing) . fst) adjWithCoords
-        return ()
+        unless (M.member node coords) $ do
+          return () -- [TODO]
+        step $ rest Seq.>< Seq.fromList toProcess
   step $ Seq.fromList nextNodes
   lift $ readSTRef coordsRef
