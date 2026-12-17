@@ -10,6 +10,7 @@ import qualified Data.IntMap as M
 import Data.List (find, foldl1', intersect, (\\))
 import Data.Maybe (mapMaybe)
 import Data.STRef (newSTRef, readSTRef)
+import Data.Sequence (Seq (Empty, (:<|)), (><))
 import qualified Data.Sequence as Seq
 import Data.Void (Void)
 import qualified Text.Megaparsec as MP
@@ -87,24 +88,25 @@ findDiag g omit v = do
 
 --------------------------------------------------------------------------------
 
-coordGraph :: Graph -> Either String (IntMap (Int, Int))
-coordGraph g = runST $ runExceptT $ do
-  corner <- maybeToError "corner not found" $ findCorner g
-  nextNodes <- maybeToError (printf "adjacents for corner %d not found" corner) $ M.lookup corner g
-  let seedCoordList = case nextNodes of
-        (a : b : _) -> [(corner, (0, 0)), (a, (1, 0)), (b, (0, 1))]
-        (a : _) -> [(corner, (0, 0)), (a, (1, 0))]
-        _ -> [(corner, (0, 0))]
-  coordsRef <- lift $ newSTRef $ M.fromList seedCoordList
-  let step Seq.Empty = pure ()
-      step (node Seq.:<| rest) = do
-        coords <- lift $ readSTRef coordsRef
-        adj <- maybeToError (printf "adjacents for node %d not found" node) $ M.lookup node g
-        let adjWithCoords = map ((,) =<< (`M.lookup` coords)) adj
-            adjCoords = mapMaybe fst adjWithCoords
-            toProcess = map snd $ filter ((== Nothing) . fst) adjWithCoords
-        unless (M.member node coords) $ do
-          return () -- [TODO]
-        step $ rest Seq.>< Seq.fromList toProcess
-  step $ Seq.fromList nextNodes
-  lift $ readSTRef coordsRef
+type Coords = IntMap (Int, Int)
+
+cgPure :: Graph -> Coords -> Seq Int -> Either String Coords
+cgPure _ coords Empty = pure coords
+cgPure graph coords (node :<| rest) = do
+  adj <- maybeToError (printf "adjacents for node %d not found" node) $ M.lookup node graph
+  let adjWithCoords = map ((,) =<< (`M.lookup` coords)) adj
+      adjCoords = mapMaybe fst adjWithCoords
+      toProcess = map snd $ filter ((== Nothing) . fst) adjWithCoords
+  newCoords <-
+    if M.member node coords
+      then pure coords
+      else do
+        newCoord <- case adjCoords of
+          ((a, b) : (c, d) : _) -> pure (max a c, max b d)
+          ((a, b) : _) -> pure (a + signum a, b + signum b)
+          _ -> Left $ printf "node %d has insufficient adjacent coords" node
+        return $ M.insert node newCoord coords
+  cgPure graph newCoords $ rest >< Seq.fromList toProcess
+
+testGraph :: Graph
+testGraph = M.fromList [(1, [2, 4]), (2, [1, 5, 3]), (3, [2, 6]), (4, [1, 5, 7]), (5, [2, 4, 6, 8]), (6, [3, 5, 9]), (7, [4, 8]), (8, [5, 7, 9]), (9, [6, 8])]
