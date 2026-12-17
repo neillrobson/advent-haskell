@@ -86,9 +86,19 @@ findDiag g omit v = do
 
 type Coords = IntMap (Int, Int)
 
-cgPure :: Graph -> Coords -> Seq Int -> Either String Coords
-cgPure _ coords Empty = pure coords
-cgPure graph coords (node :<| rest) = do
+makeCoords :: Graph -> Either String Coords
+makeCoords graph = do
+  corner <- maybeToError "corner not found" $ findCorner graph
+  nextNodes <- maybeToError (printf "adjacents for corner %d not found" corner) $ M.lookup corner graph
+  let seedCoords = M.fromList $ case nextNodes of
+        (a : b : _) -> [(corner, (0, 0)), (a, (1, 0)), (b, (0, 1))]
+        (a : _) -> [(corner, (0, 0)), (a, (1, 0))]
+        _ -> [(corner, (0, 0))]
+  makeCoords' graph seedCoords $ Seq.fromList nextNodes
+
+makeCoords' :: Graph -> Coords -> Seq Int -> Either String Coords
+makeCoords' _ coords Empty = pure coords
+makeCoords' graph coords (node :<| rest) = do
   adj <- maybeToError (printf "adjacents for node %d not found" node) $ M.lookup node graph
   let adjWithCoords = map ((,) =<< (`M.lookup` coords)) adj
       adjCoords = mapMaybe fst adjWithCoords
@@ -102,10 +112,13 @@ cgPure graph coords (node :<| rest) = do
           ((a, b) : _) -> pure (a + signum a, b + signum b)
           _ -> Left $ printf "node %d has insufficient adjacent coords" node
         return $ M.insert node newCoord coords
-  cgPure graph newCoords $ rest >< Seq.fromList toProcess
+  makeCoords' graph newCoords $ rest >< Seq.fromList toProcess
+
+testInp :: String
+testInp = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3"
 
 testGraph :: Graph
-testGraph = M.fromList [(1, [2, 4]), (2, [1, 5, 3]), (3, [2, 6]), (4, [1, 5, 7]), (5, [2, 4, 6, 8]), (6, [3, 5, 9]), (7, [4, 8]), (8, [5, 7, 9]), (9, [6, 8])]
+testGraph = M.fromList [(1, [3, 6, 4]), (2, [9, 5]), (3, [8, 1]), (4, [9, 1]), (5, [2, 6, 7]), (6, [5, 1, 8, 9]), (7, [5, 8]), (8, [3, 6, 7]), (9, [4, 2, 6])]
 
 {-
 Transform:
@@ -159,3 +172,6 @@ applyCoeffs (a, b, c) (d, e, f) (x, y) = (x', y')
   where
     x' = a * x + b * y + c
     y' = d * x + e * y + f
+
+solveB :: Graph -> Maybe (Int, Int)
+solveB = undefined
