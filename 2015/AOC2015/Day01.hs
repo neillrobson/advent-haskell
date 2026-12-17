@@ -1,7 +1,6 @@
 module AOC2015.Day01 (day01a, day01b) where
 
 import Core ((:~>) (MkSol))
-import Data.List (foldl')
 import Util (stripNewline)
 
 day01a :: String :~> Integer

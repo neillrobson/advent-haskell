@@ -1,15 +1,11 @@
 module AOC2026.Day06 (day06a) where
 
-import Control.Monad (guard, unless)
-import Control.Monad.ST (runST)
-import Control.Monad.Trans.Class (lift)
-import Control.Monad.Trans.Except (runExceptT)
+import Control.Monad (guard)
 import Core ((:~>) (MkSol))
 import Data.IntMap (IntMap)
 import qualified Data.IntMap as M
 import Data.List (find, foldl1', intersect, (\\))
 import Data.Maybe (mapMaybe)
-import Data.STRef (newSTRef, readSTRef)
 import Data.Sequence (Seq (Empty, (:<|)), (><))
 import qualified Data.Sequence as Seq
 import Data.Void (Void)
@@ -110,3 +106,56 @@ cgPure graph coords (node :<| rest) = do
 
 testGraph :: Graph
 testGraph = M.fromList [(1, [2, 4]), (2, [1, 5, 3]), (3, [2, 6]), (4, [1, 5, 7]), (5, [2, 4, 6, 8]), (6, [3, 5, 9]), (7, [4, 8]), (8, [5, 7, 9]), (9, [6, 8])]
+
+{-
+Transform:
+old               new
+[ x y 1 ]   [a d]   [x y]
+[ x y 1 ] * [b e] = [x y]
+[ x y 1 ]   [c f]   [x y]
+-}
+
+type R = Double
+
+type Matrix = ((R, R, R), (R, R, R), (R, R, R))
+
+adjDet :: Matrix -> (Matrix, R)
+adjDet ((a, b, c), (d, e, f), (g, h, i)) =
+  let a_ = e * i - f * h
+      b_ = -(d * i - f * g)
+      c_ = d * h - e * g
+      d_ = -(b * i - c * h)
+      e_ = a * i - c * g
+      f_ = -(a * h - b * g)
+      g_ = b * f - c * e
+      h_ = -(a * f - c * d)
+      i_ = a * e - b * d
+      det = a * a_ + b * b_ + c * c_
+   in (((a_, d_, g_), (b_, e_, h_), (c_, f_, i_)), det)
+
+dot :: (Num a) => (a, a, a) -> (a, a, a) -> a
+dot (a, b, c) (d, e, f) = a * d + b * e + c * f
+
+coeffs :: ((R, R), (R, R), (R, R)) -> (R, R, R) -> (R, R, R)
+coeffs ((x1, y1), (x2, y2), (x3, y3)) z =
+  let m = ((x1, y1, 1.0), (x2, y2, 1.0), (x3, y3, 1.0))
+      ((v1, v2, v3), det) = adjDet m
+   in (dot v1 z / det, dot v2 z / det, dot v3 z / det)
+
+{-
+  4--9--2
+  |  |  |
+  1--6--5
+  |  |  |
+  3--8--7
+
+  1: (0,1) (11,20)
+  2: (2,0) (10,22)
+  3: (0,2) (12,20)
+-}
+
+applyCoeffs :: (R, R, R) -> (R, R, R) -> (R, R) -> (R, R)
+applyCoeffs (a, b, c) (d, e, f) (x, y) = (x', y')
+  where
+    x' = a * x + b * y + c
+    y' = d * x + e * y + f
