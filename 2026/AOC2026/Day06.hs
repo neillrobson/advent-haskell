@@ -4,6 +4,8 @@ import Control.Monad (guard)
 import Core ((:~>) (MkSol))
 import Data.IntMap (IntMap)
 import qualified Data.IntMap as M
+import Data.IntSet (IntSet)
+import qualified Data.IntSet as S
 import Data.List (find, foldl1', intersect, (\\))
 import Data.Maybe (mapMaybe)
 import Data.Sequence (Seq (Empty, (:<|)), (><))
@@ -97,15 +99,18 @@ makeCoords graph = do
         (a : b : _) -> [(corner, (0, 0)), (a, (1, 0)), (b, (0, 1))]
         (a : _) -> [(corner, (0, 0)), (a, (1, 0))]
         _ -> [(corner, (0, 0))]
-  makeCoords' graph seedCoords $ Seq.fromList nextNodes
+  makeCoords' graph S.empty seedCoords $ Seq.fromList nextNodes
 
-makeCoords' :: Graph -> Coords -> Seq Int -> Either String Coords
-makeCoords' _ coords Empty = pure coords
-makeCoords' graph coords (node :<| rest) = do
+makeCoords' :: Graph -> IntSet -> Coords -> Seq Int -> Either String Coords
+makeCoords' _ _ coords Empty = pure coords
+makeCoords' graph queued coords (node :<| rest) = do
   adj <- maybeToError (printf "adjacents for node %d not found" node) $ M.lookup node graph
   let adjWithCoords = map ((,) =<< (`M.lookup` coords)) adj
       adjCoords = mapMaybe fst adjWithCoords
       toProcess = map snd $ filter ((== Nothing) . fst) adjWithCoords
+      toQueue = filter (`S.notMember` queued) toProcess
+      newQueue = rest >< Seq.fromList toQueue
+      newQueued = foldr S.insert queued toQueue
   newCoords <-
     if M.member node coords
       then pure coords
@@ -115,7 +120,7 @@ makeCoords' graph coords (node :<| rest) = do
           ((a, b) : _) -> pure (a + signum a, b + signum b)
           _ -> Left $ printf "node %d has insufficient adjacent coords" node
         return $ M.insert node newCoord coords
-  makeCoords' graph newCoords $ rest >< Seq.fromList toProcess
+  makeCoords' graph newQueued newCoords newQueue
 
 testInp :: String
 testInp = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3"
