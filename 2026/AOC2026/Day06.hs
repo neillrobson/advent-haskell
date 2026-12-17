@@ -1,4 +1,4 @@
-module AOC2026.Day06 (day06a) where
+module AOC2026.Day06 (day06a, day06b) where
 
 import Control.Monad (guard)
 import Core ((:~>) (MkSol))
@@ -13,10 +13,13 @@ import qualified Text.Megaparsec as MP
 import qualified Text.Megaparsec.Char as MP
 import qualified Text.Megaparsec.Char.Lexer as L
 import Text.Printf (printf)
-import Util (maybeToError)
+import Util (eitherToAlternative, maybeToError)
 
 day06a :: Graph :~> Int
 day06a = MkSol mainParse solveA show
+
+day06b :: Graph :~> (Int, Int)
+day06b = MkSol mainParse solveB show
 
 --------------------------------------------------------------------------------
 
@@ -174,4 +177,15 @@ applyCoeffs (a, b, c) (d, e, f) (x, y) = (x', y')
     y' = d * x + e * y + f
 
 solveB :: Graph -> Maybe (Int, Int)
-solveB = undefined
+solveB graph = do
+  coords <- eitherToAlternative $ makeCoords graph
+  (toR -> c1) <- M.lookup 1 coords
+  (toR -> c2) <- M.lookup 2 coords
+  (toR -> c3) <- M.lookup 3 coords
+  let xCoeffs = coeffs (c1, c2, c3) (47, 29, 56)
+  let yCoeffs = coeffs (c1, c2, c3) (30, 59, 35)
+  (toR -> c2026) <- M.lookup 2026 coords
+  let (x, y) = applyCoeffs xCoeffs yCoeffs c2026
+  return (floor x, floor y)
+  where
+    toR (a, b) = (fromIntegral a, fromIntegral b)
