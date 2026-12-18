@@ -97,10 +97,22 @@ parseTests :: Parser [TestData]
 parseTests = MP.many parseOne <* MP.eof
   where
     parseOne = do
-      inp <- MP.manyTill MP.anySingle $ MP.lookAhead "\n>>>"
-      _ <- "\n>>>"
-      ans <- MP.space1 *> MP.many (MP.noneOf ['\n']) <* "\n"
-      return $ TD inp ans M.empty
+      inp <- MP.manyTill MP.anySingle (MP.lookAhead "\n>>>") <* MP.eol
+      dyno <- parseDyno
+      ans <- ">>>" *> MP.space1 *> MP.many (MP.noneOf ['\n']) <* "\n"
+      return $ TD inp ans dyno
+
+parseDyno :: Parser DynoMap
+parseDyno = do
+  pairs <- MP.manyTill parsePair $ MP.lookAhead ">>> "
+  return $ M.fromList pairs
+
+parsePair :: Parser (String, Int)
+parsePair = do
+  _ <- ">>>"
+  key <- MP.many (MP.anySingleBut ':') <* ":"
+  val <- MP.many MP.digitChar <* MP.eol
+  return (key, read val)
 
 --------------------------------------------------------------------------------
 
