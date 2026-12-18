@@ -16,12 +16,26 @@ import qualified Text.Megaparsec.Char as MP
 import qualified Text.Megaparsec.Char.Lexer as L
 import Text.Printf (printf)
 import Util (eitherToAlternative, maybeToError)
+import Util.DynoMap (dyno_)
 
 day06a :: Graph :~> Int
 day06a = MkSol mainParse solveA show
 
 day06b :: Graph :~> (Int, Int)
-day06b = MkSol mainParse solveB show
+day06b =
+  MkSol
+    mainParse
+    ( \g ->
+        let x1 = fromIntegral $ dyno_ "x1" 47
+            x2 = fromIntegral $ dyno_ "x2" 29
+            x3 = fromIntegral $ dyno_ "x3" 56
+            y1 = fromIntegral $ dyno_ "y1" 30
+            y2 = fromIntegral $ dyno_ "y2" 59
+            y3 = fromIntegral $ dyno_ "y3" 35
+            node = dyno_ "node" 2026
+         in solveB (x1, x2, x3) (y1, y2, y3) node g
+    )
+    show
 
 --------------------------------------------------------------------------------
 
@@ -181,15 +195,15 @@ applyCoeffs (a, b, c) (d, e, f) (x, y) = (x', y')
     x' = a * x + b * y + c
     y' = d * x + e * y + f
 
-solveB :: Graph -> Maybe (Int, Int)
-solveB graph = do
+solveB :: (R, R, R) -> (R, R, R) -> Int -> Graph -> Maybe (Int, Int)
+solveB xs ys node graph = do
   coords <- eitherToAlternative $ makeCoords graph
   (toR -> c1) <- M.lookup 1 coords
   (toR -> c2) <- M.lookup 2 coords
   (toR -> c3) <- M.lookup 3 coords
-  let xCoeffs = coeffs (c1, c2, c3) (47, 29, 56)
-  let yCoeffs = coeffs (c1, c2, c3) (30, 59, 35)
-  (toR -> c2026) <- M.lookup 2026 coords
+  let xCoeffs = coeffs (c1, c2, c3) xs
+  let yCoeffs = coeffs (c1, c2, c3) ys
+  (toR -> c2026) <- M.lookup node coords
   let (x, y) = applyCoeffs xCoeffs yCoeffs c2026
   return (floor x, floor y)
   where

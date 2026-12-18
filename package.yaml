@@ -47,10 +47,12 @@ default-extensions:
   - DataKinds
   - DeriveGeneric
   - GADTs
+  - ImplicitParams
   - InstanceSigs
   - LambdaCase
   - OverloadedStrings
   - PatternSynonyms
+  - RankNTypes
   - RecordWildCards
   - StandaloneDeriving
   - TemplateHaskell

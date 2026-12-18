@@ -1,12 +1,14 @@
 module Core ((:~>) (..), run, runSol, test, testSol, SomeSolution (..)) where
 
 import Control.Monad (forM_, (<=<))
+import qualified Data.Map as M
 import Data.Maybe (fromMaybe)
 import Text.Printf (printf)
+import Util.DynoMap (DynoMap)
 
 data a :~> b = MkSol
   { sParse :: String -> Maybe a,
-    sSolve :: a -> Maybe b,
+    sSolve :: (?dyno :: DynoMap) => a -> Maybe b,
     sShow :: b -> String
   }
 
@@ -14,6 +16,8 @@ data SomeSolution = forall a b. MkSomeSol (a :~> b)
 
 execSol :: a :~> b -> String -> Maybe String
 execSol MkSol {..} = fmap sShow . (sSolve <=< sParse)
+  where
+    ?dyno = M.empty
 
 runSol :: String -> a :~> b -> IO ()
 runSol inp sol = case execSol sol inp of

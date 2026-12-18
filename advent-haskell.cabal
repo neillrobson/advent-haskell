@@ -37,16 +37,19 @@ library
       Sandbox.Template
       Sandbox.UseTemplate
       Util
+      Util.DynoMap
   hs-source-dirs:
       src
   default-extensions:
       DataKinds
       DeriveGeneric
       GADTs
+      ImplicitParams
       InstanceSigs
       LambdaCase
       OverloadedStrings
       PatternSynonyms
+      RankNTypes
       RecordWildCards
       StandaloneDeriving
       TemplateHaskell
@@ -85,10 +88,12 @@ executable aoc2015
       DataKinds
       DeriveGeneric
       GADTs
+      ImplicitParams
       InstanceSigs
       LambdaCase
       OverloadedStrings
       PatternSynonyms
+      RankNTypes
       RecordWildCards
       StandaloneDeriving
       TemplateHaskell
@@ -132,10 +137,12 @@ executable aoc2026
       DataKinds
       DeriveGeneric
       GADTs
+      ImplicitParams
       InstanceSigs
       LambdaCase
       OverloadedStrings
       PatternSynonyms
+      RankNTypes
       RecordWildCards
       StandaloneDeriving
       TemplateHaskell
