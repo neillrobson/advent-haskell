@@ -122,11 +122,11 @@ makeCoords' graph queued coords (node :<| rest) = do
         return $ M.insert node newCoord coords
   makeCoords' graph newQueued newCoords newQueue
 
-testInp :: String
-testInp = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3"
+-- testInp :: String
+-- testInp = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3"
 
-testGraph :: Graph
-testGraph = M.fromList [(1, [3, 6, 4]), (2, [9, 5]), (3, [8, 1]), (4, [9, 1]), (5, [2, 6, 7]), (6, [5, 1, 8, 9]), (7, [5, 8]), (8, [3, 6, 7]), (9, [4, 2, 6])]
+-- testGraph :: Graph
+-- testGraph = M.fromList [(1, [3, 6, 4]), (2, [9, 5]), (3, [8, 1]), (4, [9, 1]), (5, [2, 6, 7]), (6, [5, 1, 8, 9]), (7, [5, 8]), (8, [3, 6, 7]), (9, [4, 2, 6])]
 
 {-
 Transform:
