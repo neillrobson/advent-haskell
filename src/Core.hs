@@ -15,15 +15,15 @@ data a :~> b = MkSol
 
 data SomeSolution = forall a b. MkSomeSol (a :~> b)
 
-execSol :: a :~> b -> String -> Maybe String
+execSol :: (?dyno :: DynoMap) => a :~> b -> String -> Maybe String
 execSol MkSol {..} = fmap sShow . (sSolve <=< sParse)
-  where
-    ?dyno = M.empty
 
 runSol :: String -> a :~> b -> IO ()
 runSol inp sol = case execSol sol inp of
   Nothing -> fail "no solution found"
   Just out -> putStrLn out
+  where
+    ?dyno = M.empty
 
 run :: String -> SomeSolution -> IO ()
 run inp (MkSomeSol sol) = runSol inp sol
@@ -31,7 +31,8 @@ run inp (MkSomeSol sol) = runSol inp sol
 --------------------------------------------------------------------------------
 
 runOneTest :: TestData -> a :~> b -> IO (Maybe String)
-runOneTest (TD inp out _) sol = do
+runOneTest (TD inp out dyno) sol = do
+  let ?dyno = dyno
   let act = execSol sol inp
   case act of
     Nothing -> putStr "X"
