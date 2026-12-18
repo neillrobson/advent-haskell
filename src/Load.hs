@@ -1,24 +1,37 @@
-module Load (ChallengeData (..), challengeData, challengeData_) where
+module Load (ChallengeSpec (..), TestData (..), ChallengeData (..), challengeData, challengeData_) where
 
-import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), Part (..), dayInt, defaultAoCOpts, mkDay_, partChar, runAoC)
+import Advent (AoC (AoCInput), AoCError (..), AoCOpts, AoCUserAgent (AoCUserAgent), Day, Part (..), dayInt, defaultAoCOpts, mkDay_, partChar, runAoC)
 import Config (Config (Cfg, _cfgEmail, _cfgRepo, _cfgSession), configFile, defConfPath)
 import Control.Applicative (asum)
 import Control.Monad.IO.Class (MonadIO (liftIO))
 import Control.Monad.Trans.Except (ExceptT (ExceptT), runExceptT)
 import Data.Bifunctor (Bifunctor (bimap))
+import qualified Data.Map as M
 import Data.Text (pack, unpack)
 import Data.Void (Void)
-import Discover (ChallengeSpec (..))
 import System.Directory (createDirectoryIfMissing)
 import System.FilePath (takeDirectory, (<.>))
 import qualified Text.Megaparsec as MP
 import qualified Text.Megaparsec.Char as MP
 import Text.Printf (printf)
 import Util (maybeToError, readFileMaybe)
+import Util.DynoMap (DynoMap)
+
+data ChallengeSpec = CS
+  { _csDay :: Day,
+    _csPart :: Part
+  }
+
+data TestData = TD
+  { _tdInput :: String,
+    _tdAnswer :: String,
+    _tdDyno :: DynoMap
+  }
+  deriving (Show)
 
 data ChallengeData = CD
   { _cdInput :: Either [String] String,
-    _cdTests :: [(String, String)]
+    _cdTests :: [TestData]
   }
   deriving (Show)
 
@@ -80,14 +93,14 @@ challengeData_ yr dInt pInt = challengeData yr cs
 
 type Parser = MP.Parsec Void String
 
-parseTests :: Parser [(String, String)]
+parseTests :: Parser [TestData]
 parseTests = MP.many parseOne <* MP.eof
   where
     parseOne = do
       inp <- MP.manyTill MP.anySingle $ MP.lookAhead "\n>>>"
       _ <- "\n>>>"
       ans <- MP.space1 *> MP.many (MP.noneOf ['\n']) <* "\n"
-      return (inp, ans)
+      return $ TD inp ans M.empty
 
 --------------------------------------------------------------------------------
 

@@ -3,6 +3,7 @@ module Core ((:~>) (..), run, runSol, test, testSol, SomeSolution (..)) where
 import Control.Monad (forM_, (<=<))
 import qualified Data.Map as M
 import Data.Maybe (fromMaybe)
+import Load (TestData (..))
 import Text.Printf (printf)
 import Util.DynoMap (DynoMap)
 
@@ -29,24 +30,24 @@ run inp (MkSomeSol sol) = runSol inp sol
 
 --------------------------------------------------------------------------------
 
-runOneTest :: (String, String) -> a :~> b -> IO (Maybe String)
-runOneTest (inp, out) sol = do
+runOneTest :: TestData -> a :~> b -> IO (Maybe String)
+runOneTest (TD inp out _) sol = do
   let act = execSol sol inp
   case act of
     Nothing -> putStr "X"
     Just val -> putStr $ if val == out then "." else "X"
   return act
 
-testSol :: [(String, String)] -> a :~> b -> IO ()
+testSol :: [TestData] -> a :~> b -> IO ()
 testSol ts sol = do
   results <- traverse (`runOneTest` sol) ts
   putStrLn ""
-  let fails = filter (\(_, e, a) -> Just e /= a) $ zipWith (uncurry (,,)) ts results
-  forM_ fails $ \(inp, e, a) -> do
+  let fails = filter (\(TD _ e _, a) -> Just e /= a) $ zip ts results
+  forM_ fails $ \(TD inp e _, a) -> do
     putStrLn "==========="
     putStrLn "with input:"
     putStrLn inp
     putStrLn $ printf "got: %s; expected %s" (fromMaybe "Nothing" a) e
 
-test :: [(String, String)] -> SomeSolution -> IO ()
+test :: [TestData] -> SomeSolution -> IO ()
 test ts (MkSomeSol sol) = testSol ts sol

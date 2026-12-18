@@ -1,7 +1,7 @@
 {-# LANGUAGE DeriveLift #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
-module Discover (ChallengeSpec (..), ChallengeMap, lookupSolution, mkChallengeMap, solutionList) where
+module Discover (ChallengeMap, lookupSolution, mkChallengeMap, solutionList) where
 
 import Advent (Day, Part (..), dayInt, mkDay_, partChar)
 import Control.Monad ((>=>))
@@ -13,12 +13,8 @@ import Data.Maybe (catMaybes)
 import Data.Traversable (for)
 import qualified Language.Haskell.TH as TH
 import qualified Language.Haskell.TH.Syntax as TH
+import Load (ChallengeSpec (..))
 import Text.Printf (printf)
-
-data ChallengeSpec = CS
-  { _csDay :: Day,
-    _csPart :: Part
-  }
 
 type ChallengeMap = Map Day (Map Part SomeSolution)
 
