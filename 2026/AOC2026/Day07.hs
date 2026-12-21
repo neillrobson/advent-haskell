@@ -1,8 +1,9 @@
-module AOC2026.Day07 () where
+module AOC2026.Day07 (day07a) where
 
 import Control.Applicative ((<|>))
 import Control.Monad (guard, join, void)
 import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), MonadTrans (lift), RWST, evalRWST)
+import Core ((:~>) (MkSol))
 import Data.Map (Map)
 import qualified Data.Map as M
 import Data.Void (Void)
@@ -15,6 +16,11 @@ type Pos = (Int, Int)
 type Env = Map String (Maybe Pos)
 
 type Rule = RWST Env [String] [String] Maybe Pos
+
+day07a :: Map String Rule :~> Pos
+day07a = MkSol mainParse solveA show
+
+--------------------------------------------------------------------------------
 
 ruleFor :: String -> Rule
 ruleFor key = do
@@ -45,28 +51,28 @@ betweenRule a b = do
   (bx, by) <- ruleFor b
   return ((ax + bx) `div` 2, (ay + by) `div` 2)
 
-orElseRule :: Rule -> Rule -> Rule
-orElseRule = (<|>)
-
 getPos :: String -> Map String Rule -> Maybe Pos
 getPos s m = join $ M.lookup s env
   where
     env = fmap (\r -> fst <$> evalRWST r env []) m
 
+solveA :: Map String Rule -> Maybe Pos
+solveA = getPos "SHOVEL"
+
 --------------------------------------------------------------------------------
 
-testMap :: Map String Rule
-testMap =
-  M.fromList
-    [ ("A", atRule (10606, 13707)),
-      ("B", fromRule (17, -161) "A"),
-      ("C", fromRule (-91, 60) "D"),
-      ("E", atRule (10379, 13888)),
-      ("G", fromRule (0, 0) "H"),
-      ("SHOVEL", betweenRule "F" "C"),
-      ("F", atRule (9960, 13817)),
-      ("D", betweenRule "E" "B")
-    ]
+-- testMap :: Map String Rule
+-- testMap =
+--   M.fromList
+--     [ ("A", atRule (10606, 13707)),
+--       ("B", fromRule (17, -161) "A"),
+--       ("C", fromRule (-91, 60) "D"),
+--       ("E", atRule (10379, 13888)),
+--       ("G", fromRule (0, 0) "H"),
+--       ("SHOVEL", betweenRule "F" "C"),
+--       ("F", atRule (9960, 13817)),
+--       ("D", betweenRule "E" "B")
+--     ]
 
 --------------------------------------------------------------------------------
 
