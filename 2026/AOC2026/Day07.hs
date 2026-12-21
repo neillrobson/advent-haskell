@@ -1,10 +1,14 @@
 module AOC2026.Day07 () where
 
 import Control.Applicative ((<|>))
-import Control.Monad (guard, join)
+import Control.Monad (guard, join, void)
 import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), MonadTrans (lift), RWST, evalRWST)
 import Data.Map (Map)
 import qualified Data.Map as M
+import Data.Void (Void)
+import qualified Text.Megaparsec as MP
+import qualified Text.Megaparsec.Char as MP
+import qualified Text.Megaparsec.Char.Lexer as L
 
 type Pos = (Int, Int)
 
@@ -63,3 +67,63 @@ testMap =
       ("F", atRule (9960, 13817)),
       ("D", betweenRule "E" "B")
     ]
+
+--------------------------------------------------------------------------------
+
+data RuleSpec = AtRule Pos | FromRule Pos String | BetweenRule String String deriving (Show)
+
+specToRule :: RuleSpec -> Rule
+specToRule = \case
+  AtRule p -> atRule p
+  FromRule p k -> fromRule p k
+  BetweenRule a b -> betweenRule a b
+
+type Parser = MP.Parsec Void String
+
+mainParse :: String -> Maybe (Map String Rule)
+mainParse s = do
+  specs <- MP.parseMaybe parseLines s
+  return $ foldl' f M.empty specs
+  where
+    f m (k, specToRule -> rule) = M.alter (Just . maybe rule (<|> rule)) k m
+
+word :: Parser a -> Parser a
+word = L.lexeme MP.hspace
+
+identifier :: Parser String
+identifier = word $ MP.many MP.upperChar
+
+parseLines :: Parser [(String, RuleSpec)]
+parseLines = MP.many (L.lexeme (void $ MP.optional MP.eol) parseLine) <* MP.eof
+
+parseLine :: Parser (String, RuleSpec)
+parseLine = do
+  key <- identifier
+  _ <- word "is"
+  spec <- MP.choice [parseAt, parseFrom, parseBetween]
+  return (key, spec)
+
+parsePos :: Parser Pos
+parsePos = do
+  x <- L.signed MP.space L.decimal
+  _ <- ","
+  y <- L.signed MP.space L.decimal
+  return (x, y)
+
+parseAt :: Parser RuleSpec
+parseAt = do
+  _ <- word "at"
+  AtRule <$> parsePos
+
+parseFrom :: Parser RuleSpec
+parseFrom = do
+  pos <- word parsePos
+  _ <- word "from"
+  FromRule pos <$> identifier
+
+parseBetween :: Parser RuleSpec
+parseBetween = do
+  _ <- word "between"
+  a <- identifier
+  _ <- word "and"
+  BetweenRule a <$> identifier

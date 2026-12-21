@@ -1,12 +1,12 @@
-module Sandbox.Lock (main) where
+module Sandbox.Lock (demo) where
 
 import Control.DeepSeq
 import Control.Exception
 import Control.Monad
 import System.IO (IOMode (ReadMode), hGetContents, readFile', withFile)
 
-main :: IO ()
-main = do
+demo :: IO ()
+demo = do
   writeFile "f.txt" "original"
   -- Would fail with regular `readFile`
   s <- readFile' "f.txt"

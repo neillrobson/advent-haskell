@@ -1,6 +1,6 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 
-module Sandbox.Eval (main) where
+module Sandbox.Eval (demo) where
 
 import Control.DeepSeq (force)
 import Control.Exception (ArithException, evaluate, try)
@@ -13,8 +13,8 @@ probe label act = do
   r <- try act :: IO (Either ArithException a)
   putStrLn (label ++ ": " ++ either (const "error") (const "success") r)
 
-main :: IO ()
-main = do
+demo :: IO ()
+demo = do
   probe "return xs" $ return xs
   probe "evaluate xs" $ evaluate xs
   probe "evaluate (length xs)" $ evaluate (length xs)
