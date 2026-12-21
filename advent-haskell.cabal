@@ -131,6 +131,7 @@ executable aoc2026
       AOC2026.Day04
       AOC2026.Day05
       AOC2026.Day06
+      AOC2026.Day07
   hs-source-dirs:
       2026
   default-extensions:
