@@ -1,32 +1,38 @@
 module AOC2026.Day07 () where
 
 import Control.Applicative ((<|>))
+import Control.Monad (join)
+import Control.Monad.Reader (ReaderT (ReaderT, runReaderT))
 import Data.Map (Map)
 import qualified Data.Map as M
 
-newtype Thunk = MkT (Map String Thunk -> Maybe (Int, Int))
+type Pos = (Int, Int)
 
-getPosition :: String -> Map String Thunk -> Maybe (Int, Int)
-getPosition s m = do
-  (MkT f) <- M.lookup s m
-  f m
+type Env = Map String (Maybe Pos)
 
-atThunk :: (Int, Int) -> Thunk
-atThunk = MkT . const . Just
+type Rule = ReaderT Env Maybe Pos
 
-fromThunk :: (Int, Int) -> String -> Thunk
-fromThunk (dx, dy) key = MkT $ \m -> do
-  (MkT f) <- M.lookup key m
-  (x, y) <- f m
+ruleFor :: String -> Rule
+ruleFor k = ReaderT $ join . M.lookup k
+
+atRule :: Pos -> Rule
+atRule = pure
+
+fromRule :: Pos -> String -> Rule
+fromRule (dx, dy) key = do
+  (x, y) <- ruleFor key
   return (x + dx, y + dy)
 
-betweenThunk :: String -> String -> Thunk
-betweenThunk a b = MkT $ \m -> do
-  (MkT fa) <- M.lookup a m
-  (MkT fb) <- M.lookup b m
-  (xa, ya) <- fa m
-  (xb, yb) <- fb m
-  return (div (xa + xb) 2, div (ya + yb) 2)
+betweenRule :: String -> String -> Rule
+betweenRule a b = do
+  (ax, ay) <- ruleFor a
+  (bx, by) <- ruleFor b
+  return ((ax + bx) `div` 2, (ay + by) `div` 2)
 
-orElse :: Thunk -> Thunk -> Thunk
-orElse (MkT f) (MkT g) = MkT $ \m -> f m <|> g m
+orElseRule :: Rule -> Rule -> Rule
+orElseRule = (<|>)
+
+getPos :: String -> Map String Rule -> Maybe Pos
+getPos s m = join $ M.lookup s env
+  where
+    env = fmap (`runReaderT` env) m
