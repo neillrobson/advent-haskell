@@ -48,3 +48,18 @@ getPos :: String -> Map String Rule -> Maybe Pos
 getPos s m = join $ M.lookup s env
   where
     env = fmap (\r -> fst <$> evalRWST r env []) m
+
+--------------------------------------------------------------------------------
+
+testMap :: Map String Rule
+testMap =
+  M.fromList
+    [ ("A", atRule (10606, 13707)),
+      ("B", fromRule (17, -161) "A"),
+      ("C", fromRule (-91, 60) "D"),
+      ("E", atRule (10379, 13888)),
+      ("G", fromRule (0, 0) "H"),
+      ("SHOVEL", betweenRule "F" "C"),
+      ("F", atRule (9960, 13817)),
+      ("D", betweenRule "E" "B")
+    ]
