@@ -1,4 +1,4 @@
-module AOC2026.Day07 (day07a) where
+module AOC2026.Day07 (day07a, day07b) where
 
 import Control.Applicative ((<|>))
 import Control.Monad (guard, join, void)
@@ -19,6 +19,9 @@ type Rule = RWST Env [String] [String] Maybe Pos
 
 day07a :: Map String Rule :~> Pos
 day07a = MkSol mainParse solveA show
+
+day07b :: Map String Rule :~> Pos
+day07b = MkSol mainParse solveB show
 
 --------------------------------------------------------------------------------
 
@@ -59,20 +62,8 @@ getPos s m = join $ M.lookup s env
 solveA :: Map String Rule -> Maybe Pos
 solveA = getPos "SHOVEL"
 
---------------------------------------------------------------------------------
-
--- testMap :: Map String Rule
--- testMap =
---   M.fromList
---     [ ("A", atRule (10606, 13707)),
---       ("B", fromRule (17, -161) "A"),
---       ("C", fromRule (-91, 60) "D"),
---       ("E", atRule (10379, 13888)),
---       ("G", fromRule (0, 0) "H"),
---       ("SHOVEL", betweenRule "F" "C"),
---       ("F", atRule (9960, 13817)),
---       ("D", betweenRule "E" "B")
---     ]
+solveB :: Map String Rule -> Maybe Pos
+solveB = getPos "X"
 
 --------------------------------------------------------------------------------
 
