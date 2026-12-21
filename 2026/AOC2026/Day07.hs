@@ -1,8 +1,8 @@
 module AOC2026.Day07 () where
 
 import Control.Applicative ((<|>))
-import Control.Monad (join)
-import Control.Monad.Reader (ReaderT (ReaderT, runReaderT))
+import Control.Monad (guard, join)
+import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), MonadTrans (lift), RWST, evalRWST)
 import Data.Map (Map)
 import qualified Data.Map as M
 
@@ -10,10 +10,22 @@ type Pos = (Int, Int)
 
 type Env = Map String (Maybe Pos)
 
-type Rule = ReaderT Env Maybe Pos
+type Rule = RWST Env [String] [String] Maybe Pos
 
 ruleFor :: String -> Rule
-ruleFor k = ReaderT $ join . M.lookup k
+ruleFor key = do
+  stack <- get
+  let (_, hasCycle) = findCycle stack
+  -- [TODO] logging cycles and other error cases. Writer monad is inappropriate here.
+  -- when hasCycle $ tell ["cycle detected: " ++ intercalate ", " (key : prefix)]
+  guard $ not hasCycle
+  put $ key : stack
+  env <- ask
+  pos <- lift $ join $ M.lookup key env
+  put stack
+  return pos
+  where
+    findCycle = foldr (\s (p, c) -> if s == key then ([], True) else (s : p, c)) ([], False)
 
 atRule :: Pos -> Rule
 atRule = pure
@@ -35,4 +47,4 @@ orElseRule = (<|>)
 getPos :: String -> Map String Rule -> Maybe Pos
 getPos s m = join $ M.lookup s env
   where
-    env = fmap (`runReaderT` env) m
+    env = fmap (\r -> fst <$> evalRWST r env []) m
