@@ -19,9 +19,9 @@ import qualified Text.Megaparsec.Char.Lexer as L
 
 type Pos = (Int, Int)
 
-newtype Rule = Rule (MonadStack Pos) deriving (Semigroup) via (Alt MonadStack Pos)
+newtype Rule = Rule (MonadStack Pos) deriving (Semigroup, Monoid) via (Alt MonadStack Pos)
 
-type Env = Map String Rule
+type Env = Map String [RuleSpec]
 
 type MonadStack = MaybeT (RWS Env [String] [String])
 
@@ -41,7 +41,7 @@ ruleFor key = do
   guard $ not hasCycle
   put $ key : stack
   env <- ask
-  (Rule rule) <- hoistMaybe $ M.lookup key env
+  (Rule rule) <- specsToRule <$> hoistMaybe (M.lookup key env)
   pos <- rule
   put stack
   return pos
@@ -70,7 +70,7 @@ beyondRule a m = Rule $ do
 
 getPos :: String -> Env -> Maybe Pos
 getPos key env = do
-  (Rule rule) <- M.lookup key env
+  (Rule rule) <- specsToRule <$> M.lookup key env
   fst $ evalRWS (runMaybeT rule) env []
 
 solveA :: Env -> Maybe Pos
@@ -82,6 +82,9 @@ solveB = getPos "X"
 --------------------------------------------------------------------------------
 
 data RuleSpec = AtRule Pos | FromRule Pos String | BetweenRule String String | BeyondRule String String deriving (Show)
+
+specsToRule :: [RuleSpec] -> Rule
+specsToRule = mconcat . map specToRule
 
 specToRule :: RuleSpec -> Rule
 specToRule = \case
@@ -97,7 +100,7 @@ mainParse s = do
   specs <- augmentSpecs <$> MP.parseMaybe parseLines s
   return $ foldl' f M.empty specs
   where
-    f m (k, specToRule -> rule) = M.alter (Just . maybe rule (<> rule)) k m
+    f m (k, spec) = M.alter (Just . maybe [spec] (spec :)) k m
 
 word :: Parser a -> Parser a
 word = L.lexeme MP.hspace
