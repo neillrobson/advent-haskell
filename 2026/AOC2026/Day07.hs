@@ -2,6 +2,7 @@
 
 module AOC2026.Day07 (day07a, day07b) where
 
+import Control.Applicative (asum)
 import Control.Monad (guard, void, when)
 import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), MonadWriter (tell), RWS, RWST (RWST), evalRWS)
 import Control.Monad.State (State, evalState)
@@ -68,6 +69,17 @@ beyondRule a m = Rule $ do
   (mx, my) <- ruleFor m
   return (2 * mx - ax, 2 * my - ay)
 
+beyondFromRule :: String -> String -> String -> Rule
+beyondFromRule a m b = Rule $ do
+  (mx, my) <- ruleFor m
+  env <- ask
+  specs <- hoistMaybe $ M.lookup a env
+  (dx, dy) <- hoistMaybe $ asum $ map (getDistFrom b) specs
+  return (mx + dx `div` 2, my + dy `div` 2)
+  where
+    getDistFrom x (FromRule d y) = if x == y then Just d else Nothing
+    getDistFrom _ _ = Nothing
+
 getPos :: String -> Env -> Maybe Pos
 getPos key env = do
   (Rule rule) <- specsToRule <$> M.lookup key env
@@ -81,7 +93,13 @@ solveB = getPos "X"
 
 --------------------------------------------------------------------------------
 
-data RuleSpec = AtRule Pos | FromRule Pos String | BetweenRule String String | BeyondRule String String deriving (Show)
+data RuleSpec
+  = AtRule Pos
+  | FromRule Pos String
+  | BetweenRule String String
+  | BeyondRule String String
+  | BeyondFromRule String String String
+  deriving (Show)
 
 specsToRule :: [RuleSpec] -> Rule
 specsToRule = mconcat . map specToRule
@@ -92,6 +110,7 @@ specToRule = \case
   FromRule p k -> fromRule p k
   BetweenRule a b -> betweenRule a b
   BeyondRule a m -> beyondRule a m
+  BeyondFromRule a m b -> beyondFromRule a m b
 
 type Parser = MP.Parsec Void String
 
@@ -156,7 +175,7 @@ augmentSpec x@(key, BetweenRule a b) = do
   let keys = fromMaybe [] $ M.lookup btwnKey btwns
   put $ M.insert btwnKey (key : keys) btwns
   let fromRules = concatMap (\y -> [(key, FromRule (0, 0) y), (y, FromRule (0, 0) key)]) keys
-  let beyondRules = [(a, BeyondRule b key), (b, BeyondRule a key)]
+  let beyondRules = [(a, BeyondRule b key), (b, BeyondRule a key), (a, BeyondFromRule a key b), (b, BeyondFromRule b key a)]
   return $ x : (fromRules ++ beyondRules)
   where
     mkKey u v = if u < v then u ++ v else v ++ u
