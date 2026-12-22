@@ -70,12 +70,26 @@ beyondRule a m = Rule $ do
   return (2 * mx - ax, 2 * my - ay)
 
 beyondFromRule :: String -> String -> String -> Rule
-beyondFromRule a m b = Rule $ do
+beyondFromRule a m b = bfr1 a m b <> bfr2 a m b
+
+bfr1 :: String -> String -> String -> Rule
+bfr1 a m b = Rule $ do
   (mx, my) <- ruleFor m
   env <- ask
   specs <- hoistMaybe $ M.lookup a env
   (dx, dy) <- hoistMaybe $ asum $ map (getDistFrom b) specs
   return (mx + dx `div` 2, my + dy `div` 2)
+  where
+    getDistFrom x (FromRule d y) = if x == y then Just d else Nothing
+    getDistFrom _ _ = Nothing
+
+bfr2 :: String -> String -> String -> Rule
+bfr2 a m b = Rule $ do
+  (bx, by) <- ruleFor b
+  env <- ask
+  specs <- hoistMaybe $ M.lookup a env
+  (dx, dy) <- hoistMaybe $ asum $ map (getDistFrom m) specs
+  return (bx + 2 * dx, by + 2 * dy)
   where
     getDistFrom x (FromRule d y) = if x == y then Just d else Nothing
     getDistFrom _ _ = Nothing
