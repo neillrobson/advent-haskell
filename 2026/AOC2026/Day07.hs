@@ -3,9 +3,11 @@ module AOC2026.Day07 (day07a, day07b) where
 import Control.Applicative ((<|>))
 import Control.Monad (guard, join, void)
 import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), MonadTrans (lift), RWST, evalRWST)
+import Control.Monad.State (State, evalState)
 import Core ((:~>) (MkSol))
 import Data.Map (Map)
 import qualified Data.Map as M
+import Data.Maybe (fromMaybe)
 import Data.Void (Void)
 import qualified Text.Megaparsec as MP
 import qualified Text.Megaparsec.Char as MP
@@ -79,7 +81,7 @@ type Parser = MP.Parsec Void String
 
 mainParse :: String -> Maybe (Map String Rule)
 mainParse s = do
-  specs <- MP.parseMaybe parseLines s
+  specs <- augmentSpecs <$> MP.parseMaybe parseLines s
   return $ foldl' f M.empty specs
   where
     f m (k, specToRule -> rule) = M.alter (Just . maybe rule (<|> rule)) k m
@@ -124,3 +126,20 @@ parseBetween = do
   a <- identifier
   _ <- word "and"
   BetweenRule a <$> identifier
+
+--------------------------------------------------------------------------------
+
+augmentSpecs :: [(String, RuleSpec)] -> [(String, RuleSpec)]
+augmentSpecs = concat . (`evalState` M.empty) . traverse augmentSpec
+
+augmentSpec :: (String, RuleSpec) -> State (Map String [String]) [(String, RuleSpec)]
+augmentSpec x@(_, AtRule _) = return [x]
+augmentSpec x@(_, FromRule _ _) = return [x]
+augmentSpec x@(key, BetweenRule a b) = do
+  let btwnKey = mkKey a b
+  btwns <- get
+  let keys = fromMaybe [] $ M.lookup btwnKey btwns
+  put $ M.insert btwnKey (key : keys) btwns
+  return $ x : map (\y -> (key, FromRule (0, 0) y)) keys
+  where
+    mkKey u v = if u < v then u ++ v else v ++ u

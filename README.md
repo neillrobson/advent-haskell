@@ -15,7 +15,7 @@ stack exec aoc2015 1 a
 To interactively experiment with a specific day:
 
 ```ghci
-:l AOC2015.Day01
+:l AOC2015.Day01 Load Core
 
 Core.runSol "((()(())" day01a
 
@@ -28,7 +28,7 @@ Core.runSol (Data.Either.fromRight "" $ Load._cdInput cd) day01a
 To interactively run tests for a specific day:
 
 ```ghci
-:l AOC2015.Day01
+:l AOC2015.Day01 Load Core
 
 cd <- Load.challengeData_ 2015 1 1
 Core.testSol (Load._cdTests cd) day01a
