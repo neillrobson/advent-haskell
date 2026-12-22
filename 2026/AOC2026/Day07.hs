@@ -2,8 +2,9 @@ module AOC2026.Day07 (day07a, day07b) where
 
 import Control.Applicative ((<|>))
 import Control.Monad (guard, join, void)
-import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), MonadTrans (lift), RWST, evalRWST)
+import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), RWS, evalRWS)
 import Control.Monad.State (State, evalState)
+import Control.Monad.Trans.Maybe (MaybeT (runMaybeT), hoistMaybe)
 import Core ((:~>) (MkSol))
 import Data.Map (Map)
 import qualified Data.Map as M
@@ -17,7 +18,7 @@ type Pos = (Int, Int)
 
 type Env = Map String (Maybe Pos)
 
-type Rule = RWST Env [String] [String] Maybe Pos
+type Rule = MaybeT (RWS Env [String] [String]) Pos
 
 day07a :: Map String Rule :~> Pos
 day07a = MkSol mainParse solveA show
@@ -31,12 +32,12 @@ ruleFor :: String -> Rule
 ruleFor key = do
   stack <- get
   let (_, hasCycle) = findCycle stack
-  -- [TODO] logging cycles and other error cases. Writer monad is inappropriate here.
+  -- [TODO] logging cycles and other error cases.
   -- when hasCycle $ tell ["cycle detected: " ++ intercalate ", " (key : prefix)]
   guard $ not hasCycle
   put $ key : stack
   env <- ask
-  pos <- lift $ join $ M.lookup key env
+  pos <- hoistMaybe $ join $ M.lookup key env
   put stack
   return pos
   where
@@ -59,7 +60,7 @@ betweenRule a b = do
 getPos :: String -> Map String Rule -> Maybe Pos
 getPos s m = join $ M.lookup s env
   where
-    env = fmap (\r -> fst <$> evalRWST r env []) m
+    env = fmap (\r -> fst $ evalRWS (runMaybeT r) env []) m
 
 solveA :: Map String Rule -> Maybe Pos
 solveA = getPos "SHOVEL"
