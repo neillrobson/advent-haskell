@@ -25,10 +25,10 @@ type Env = Map String Rule
 
 type MonadStack = MaybeT (RWS Env [String] [String])
 
-day07a :: Map String Rule :~> Pos
+day07a :: Env :~> Pos
 day07a = MkSol mainParse solveA show
 
-day07b :: Map String Rule :~> Pos
+day07b :: Env :~> Pos
 day07b = MkSol mainParse solveB show
 
 --------------------------------------------------------------------------------
@@ -68,15 +68,15 @@ beyondRule a m = Rule $ do
   (mx, my) <- ruleFor m
   return (2 * mx - ax, 2 * my - ay)
 
-getPos :: String -> Map String Rule -> Maybe Pos
+getPos :: String -> Env -> Maybe Pos
 getPos key env = do
   (Rule rule) <- M.lookup key env
   fst $ evalRWS (runMaybeT rule) env []
 
-solveA :: Map String Rule -> Maybe Pos
+solveA :: Env -> Maybe Pos
 solveA = getPos "SHOVEL"
 
-solveB :: Map String Rule -> Maybe Pos
+solveB :: Env -> Maybe Pos
 solveB = getPos "X"
 
 --------------------------------------------------------------------------------
@@ -92,7 +92,7 @@ specToRule = \case
 
 type Parser = MP.Parsec Void String
 
-mainParse :: String -> Maybe (Map String Rule)
+mainParse :: String -> Maybe Env
 mainParse s = do
   specs <- augmentSpecs <$> MP.parseMaybe parseLines s
   return $ foldl' f M.empty specs
