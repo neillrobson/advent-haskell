@@ -140,12 +140,12 @@ augmentSpecs = concat . (`evalState` M.empty) . traverse augmentSpec
 
 augmentSpec :: (String, RuleSpec) -> State (Map String [String]) [(String, RuleSpec)]
 augmentSpec x@(_, AtRule _) = return [x]
-augmentSpec x@(_, FromRule _ _) = return [x]
+augmentSpec x@(k, FromRule (u, v) j) = return [x, (j, FromRule (-u, -v) k)]
 augmentSpec x@(key, BetweenRule a b) = do
   let btwnKey = mkKey a b
   btwns <- get
   let keys = fromMaybe [] $ M.lookup btwnKey btwns
   put $ M.insert btwnKey (key : keys) btwns
-  return $ x : map (\y -> (key, FromRule (0, 0) y)) keys
+  return $ x : concatMap (\y -> [(key, FromRule (0, 0) y), (y, FromRule (0, 0) key)]) keys
   where
     mkKey u v = if u < v then u ++ v else v ++ u
