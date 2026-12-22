@@ -3,12 +3,11 @@
 module AOC2026.Day07 (day07a, day07b) where
 
 import Control.Applicative (asum)
-import Control.Monad (guard, void, when)
+import Control.Monad (void)
 import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), MonadTrans (lift), MonadWriter (tell), RWS, RWST (RWST), evalRWS)
 import Control.Monad.State (State, evalState)
 import Control.Monad.Trans.Maybe (MaybeT (MaybeT, runMaybeT), hoistMaybe)
 import Core ((:~>) (MkSol))
-import Data.List (intercalate)
 import Data.Map (Map)
 import qualified Data.Map as M
 import Data.Maybe (fromMaybe)
@@ -24,7 +23,7 @@ newtype Rule = Rule (MonadStack Pos) deriving (Semigroup, Monoid) via (Alt Monad
 
 type Env = Map String [RuleSpec]
 
-type MonadStack = MaybeT (RWS Env [String] [String])
+type MonadStack = MaybeT (RWS Env [String] (Map String (Maybe Pos)))
 
 day07a :: Env :~> Pos
 day07a = MkSol mainParse solveA show
@@ -36,18 +35,20 @@ day07b = MkSol mainParse solveB show
 
 ruleFor :: String -> MonadStack Pos
 ruleFor key = do
-  stack <- get
-  let (prefix, hasCycle) = findCycle stack
-  when hasCycle $ tell ["cycle detected: " ++ intercalate ", " (key : prefix)]
-  guard $ not hasCycle
-  put $ key : stack
-  env <- ask
-  (Rule rule) <- specsToRule <$> hoistMaybe (M.lookup key env)
-  pos <- rule
-  put stack
+  cache <- get
+  pos <- case M.lookup key cache of
+    Nothing -> do
+      put $ M.insert key Nothing cache
+      env <- ask
+      (Rule rule) <- specsToRule <$> hoistMaybe (M.lookup key env)
+      rule
+    Just Nothing -> do
+      let msg = "cycle detected on key " ++ key
+      tell [msg]
+      fail msg
+    Just (Just pos) -> pure pos
+  put $ M.insert key (Just pos) cache
   return pos
-  where
-    findCycle = foldr (\s (p, c) -> if s == key then ([], True) else (s : p, c)) ([], False)
 
 atRule :: Pos -> Rule
 atRule = Rule . pure
@@ -97,13 +98,13 @@ bfr2 a m b = Rule $ do
 getPos :: String -> Env -> Maybe Pos
 getPos key env = do
   (Rule rule) <- specsToRule <$> M.lookup key env
-  fst $ evalRWS (runMaybeT rule) env []
+  fst $ evalRWS (runMaybeT rule) env M.empty
 
 debugPos :: String -> Maybe Env -> IO ()
 debugPos key menv = void $ runMaybeT $ do
   env <- hoistMaybe menv
   (Rule rule) <- hoistMaybe $ specsToRule <$> M.lookup key env
-  let (mpos, logs) = evalRWS (runMaybeT rule) env []
+  let (mpos, logs) = evalRWS (runMaybeT rule) env M.empty
   lift $ putStrLn $ unlines logs
   lift $ print mpos
 
