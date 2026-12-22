@@ -1,14 +1,17 @@
+{-# LANGUAGE DerivingVia #-}
+
 module AOC2026.Day07 (day07a, day07b) where
 
-import Control.Applicative ((<|>))
-import Control.Monad (guard, join, void)
-import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), RWS, evalRWS)
+import Control.Monad (guard, void, when)
+import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), MonadWriter (tell), RWS, RWST (RWST), evalRWS)
 import Control.Monad.State (State, evalState)
-import Control.Monad.Trans.Maybe (MaybeT (runMaybeT), hoistMaybe)
+import Control.Monad.Trans.Maybe (MaybeT (MaybeT, runMaybeT), hoistMaybe)
 import Core ((:~>) (MkSol))
+import Data.List (intercalate)
 import Data.Map (Map)
 import qualified Data.Map as M
 import Data.Maybe (fromMaybe)
+import Data.Monoid (Alt (Alt))
 import Data.Void (Void)
 import qualified Text.Megaparsec as MP
 import qualified Text.Megaparsec.Char as MP
@@ -16,9 +19,11 @@ import qualified Text.Megaparsec.Char.Lexer as L
 
 type Pos = (Int, Int)
 
-type Env = Map String (Maybe Pos)
+newtype Rule = Rule (MonadStack Pos) deriving (Semigroup) via (Alt MonadStack Pos)
 
-type Rule = MaybeT (RWS Env [String] [String]) Pos
+type Env = Map String Rule
+
+type MonadStack = MaybeT (RWS Env [String] [String])
 
 day07a :: Map String Rule :~> Pos
 day07a = MkSol mainParse solveA show
@@ -28,39 +33,39 @@ day07b = MkSol mainParse solveB show
 
 --------------------------------------------------------------------------------
 
-ruleFor :: String -> Rule
+ruleFor :: String -> MonadStack Pos
 ruleFor key = do
   stack <- get
-  let (_, hasCycle) = findCycle stack
-  -- [TODO] logging cycles and other error cases.
-  -- when hasCycle $ tell ["cycle detected: " ++ intercalate ", " (key : prefix)]
+  let (prefix, hasCycle) = findCycle stack
+  when hasCycle $ tell ["cycle detected: " ++ intercalate ", " (key : prefix)]
   guard $ not hasCycle
   put $ key : stack
   env <- ask
-  pos <- hoistMaybe $ join $ M.lookup key env
+  (Rule rule) <- hoistMaybe $ M.lookup key env
+  pos <- rule
   put stack
   return pos
   where
     findCycle = foldr (\s (p, c) -> if s == key then ([], True) else (s : p, c)) ([], False)
 
 atRule :: Pos -> Rule
-atRule = pure
+atRule = Rule . pure
 
 fromRule :: Pos -> String -> Rule
-fromRule (dx, dy) key = do
+fromRule (dx, dy) key = Rule $ do
   (x, y) <- ruleFor key
   return (x + dx, y + dy)
 
 betweenRule :: String -> String -> Rule
-betweenRule a b = do
+betweenRule a b = Rule $ do
   (ax, ay) <- ruleFor a
   (bx, by) <- ruleFor b
   return ((ax + bx) `div` 2, (ay + by) `div` 2)
 
 getPos :: String -> Map String Rule -> Maybe Pos
-getPos s m = join $ M.lookup s env
-  where
-    env = fmap (\r -> fst $ evalRWS (runMaybeT r) env []) m
+getPos key env = do
+  (Rule rule) <- M.lookup key env
+  fst $ evalRWS (runMaybeT rule) env []
 
 solveA :: Map String Rule -> Maybe Pos
 solveA = getPos "SHOVEL"
@@ -85,7 +90,7 @@ mainParse s = do
   specs <- augmentSpecs <$> MP.parseMaybe parseLines s
   return $ foldl' f M.empty specs
   where
-    f m (k, specToRule -> rule) = M.alter (Just . maybe rule (<|> rule)) k m
+    f m (k, specToRule -> rule) = M.alter (Just . maybe rule (<> rule)) k m
 
 word :: Parser a -> Parser a
 word = L.lexeme MP.hspace
