@@ -4,7 +4,7 @@ module AOC2026.Day07 (day07a, day07b) where
 
 import Control.Applicative (asum)
 import Control.Monad (guard, void, when)
-import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), MonadWriter (tell), RWS, RWST (RWST), evalRWS)
+import Control.Monad.RWS (MonadReader (ask), MonadState (get, put), MonadTrans (lift), MonadWriter (tell), RWS, RWST (RWST), evalRWS)
 import Control.Monad.State (State, evalState)
 import Control.Monad.Trans.Maybe (MaybeT (MaybeT, runMaybeT), hoistMaybe)
 import Core ((:~>) (MkSol))
@@ -99,6 +99,14 @@ getPos key env = do
   (Rule rule) <- specsToRule <$> M.lookup key env
   fst $ evalRWS (runMaybeT rule) env []
 
+debugPos :: String -> Maybe Env -> IO ()
+debugPos key menv = void $ runMaybeT $ do
+  env <- hoistMaybe menv
+  (Rule rule) <- hoistMaybe $ specsToRule <$> M.lookup key env
+  let (mpos, logs) = evalRWS (runMaybeT rule) env []
+  lift $ putStrLn $ unlines logs
+  lift $ print mpos
+
 solveA :: Env -> Maybe Pos
 solveA = getPos "SHOVEL"
 
@@ -183,14 +191,18 @@ augmentSpecs = concat . (`evalState` M.empty) . traverse augmentSpec
 
 augmentSpec :: (String, RuleSpec) -> State (Map String [String]) [(String, RuleSpec)]
 augmentSpec x@(k, FromRule (u, v) j) = return [x, (j, FromRule (-u, -v) k)]
-augmentSpec x@(key, BetweenRule a b) = do
-  let btwnKey = mkKey a b
-  btwns <- get
-  let keys = fromMaybe [] $ M.lookup btwnKey btwns
-  put $ M.insert btwnKey (key : keys) btwns
-  let fromRules = concatMap (\y -> [(key, FromRule (0, 0) y), (y, FromRule (0, 0) key)]) keys
-  let beyondRules = [(a, BeyondRule b key), (b, BeyondRule a key), (a, BeyondFromRule a key b), (b, BeyondFromRule b key a)]
+augmentSpec x@(m, BetweenRule a b) = do
+  let keyPairs = [(m, mkKey a b), (a, mkKey m b), (b, mkKey m a)]
+  fromRules <- concat <$> traverse (uncurry genFromRules) keyPairs
+  let beyondRules = [(a, BeyondRule b m), (b, BeyondRule a m), (a, BeyondFromRule a m b), (b, BeyondFromRule b m a)]
   return $ x : (fromRules ++ beyondRules)
   where
     mkKey u v = if u < v then u ++ v else v ++ u
 augmentSpec x = return [x]
+
+genFromRules :: String -> String -> State (Map String [String]) [(String, RuleSpec)]
+genFromRules key btwnKey = do
+  btwns <- get
+  let keys = fromMaybe [] $ M.lookup btwnKey btwns
+  put $ M.insert btwnKey (key : keys) btwns
+  return $ concatMap (\y -> [(key, FromRule (0, 0) y), (y, FromRule (0, 0) key)]) keys
